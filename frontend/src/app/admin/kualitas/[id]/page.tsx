@@ -17,8 +17,8 @@ export default function Page() {
   if (r.state !== "done") return <Notice>Laporan ini tidak selesai: {r.error || "masih diproses"}</Notice>;
   return (
     <>
-      <section className="mb-12 max-w-2xl rounded-md bg-ice p-6">
-        <h2 className="mb-1 text-xl font-bold">Peninjauan manusia</h2>
+      <section className="mb-12 max-w-2xl rounded-md bg-tint p-6">
+        <h2 className="headline mb-1 text-4xl">Peninjauan manusia</h2>
         <p className="mb-5">Periksa sumbernya sendiri, lalu pilih status yang seharusnya.</p>
         <ActionForm
           submit="Simpan peninjauan"
@@ -36,7 +36,7 @@ export default function Page() {
           <Field label="Catatan"><textarea name="notes" className="field" maxLength={1000} /></Field>
         </ActionForm>
       </section>
-      {r.submitted_text && <details className="mb-8"><summary className="font-semibold text-blue">Teks yang dikirim pengguna</summary><p className="mt-2 font-news text-lg whitespace-pre-wrap">{r.submitted_text}</p></details>}
+      {r.submitted_text && <details className="mb-8"><summary className="font-semibold text-pen">Teks yang dikirim pengguna</summary><p className="mt-2 font-news text-lg whitespace-pre-wrap">{r.submitted_text}</p></details>}
       <ReportView r={r} />
     </>
   );

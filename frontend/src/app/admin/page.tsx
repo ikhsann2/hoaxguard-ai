@@ -25,7 +25,7 @@ function Figure({ label, value, sub }: { label: string; value: string | number; 
         {label}
         {sub && <span className="block text-sm">{sub}</span>}
       </dt>
-      <dd className="text-3xl font-bold tabular-nums">{value}</dd>
+      <dd className="headline text-5xl">{value}</dd>
     </div>
   );
 }
@@ -41,22 +41,22 @@ export default function Page() {
       {d.open_complaints > 0 && (
         <div className="mb-6">
           <Notice tone="warn">
-            {d.open_complaints} pengaduan belum ditangani. <Link href="/admin/pengaduan" className="font-semibold text-blue underline underline-offset-4">Buka pengaduan</Link>
+            {d.open_complaints} pengaduan belum ditangani. <Link href="/admin/pengaduan" className="link">Buka pengaduan</Link>
           </Notice>
         </div>
       )}
-      <dl className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-px border-y-2 border-ink bg-line sm:grid-cols-2 lg:grid-cols-4">
         <Figure label="Pengguna" value={d.users.total} sub={`${d.users.free} gratis, ${d.users.trial} uji coba, ${d.users.premium} Premium`} />
         <Figure label="Analisis" value={d.analyses.total} sub={`${d.analyses.failed} gagal`} />
         <Figure label="Pendapatan 30 hari" value={rupiah(d.revenue.last_30_days)} />
         <Figure label="Total pendapatan" value={rupiah(d.revenue.total)} />
       </dl>
 
-      <h2 className="mt-12 mb-1 text-xl font-bold">Analisis per hari, 30 hari terakhir</h2>
+      <h2 className="headline mt-12 mb-1 text-4xl">Analisis per hari, 30 hari terakhir</h2>
       <p className="mb-4 text-slate">Terbanyak {max} dalam sehari.</p>
-      <div className="flex h-36 items-end gap-1 border-b border-navy" role="img" aria-label={`Grafik batang analisis per hari, total ${d.analyses.daily.reduce((a, x) => a + x.count, 0)}`}>
+      <div className="flex h-36 items-end gap-1 border-b border-ink" role="img" aria-label={`Grafik batang analisis per hari, total ${d.analyses.daily.reduce((a, x) => a + x.count, 0)}`}>
         {d.analyses.daily.map((x) => (
-          <div key={x.date} title={`${x.date}: ${x.count}`} className="grow rounded-t-sm bg-blue" style={{ height: `${(x.count / max) * 100}%` }} />
+          <div key={x.date} title={`${x.date}: ${x.count}`} className="grow-y grow bg-ink hover:bg-stamp" style={{ height: `${(x.count / max) * 100}%` }} />
         ))}
       </div>
       <p className="mt-1 flex justify-between text-sm text-slate">
@@ -66,7 +66,7 @@ export default function Page() {
 
       <div className="mt-12 grid gap-12 lg:grid-cols-2">
         <section>
-          <h2 className="mb-3 text-xl font-bold">Hasil analisis</h2>
+          <h2 className="headline mb-3 text-4xl">Hasil analisis</h2>
           <dl className="border-t border-line">
             {(Object.keys(STATUS) as Status[]).map((s) => (
               <div key={s} className="flex justify-between border-b border-line py-2.5">
@@ -77,7 +77,7 @@ export default function Page() {
           </dl>
         </section>
         <section>
-          <h2 className="mb-3 text-xl font-bold">Sumber riset</h2>
+          <h2 className="headline mb-3 text-4xl">Sumber riset</h2>
           <ul className="border-t border-line">
             {d.providers.map((p) => (
               <li key={p.name} className="flex justify-between gap-4 border-b border-line py-2.5">
@@ -88,11 +88,11 @@ export default function Page() {
               </li>
             ))}
           </ul>
-          <Link href="/admin/layanan" className="mt-3 inline-block font-semibold text-blue underline underline-offset-4">Atur API key</Link>
+          <Link href="/admin/layanan" className="mt-3 inline-block link">Atur API key</Link>
         </section>
       </div>
 
-      <h2 className="mt-12 mb-3 text-xl font-bold">Pemakaian API, 7 hari terakhir</h2>
+      <h2 className="headline mt-12 mb-3 text-4xl">Pemakaian API, 7 hari terakhir</h2>
       {d.api.length ? (
         <Table head={["Layanan", "Panggilan", "Berhasil", "Rata-rata"]}>
           {d.api.map((a) => (
@@ -107,7 +107,7 @@ export default function Page() {
       ) : (
         <p className="text-slate">Belum ada panggilan API.</p>
       )}
-      <h2 className="mt-12 mb-3 text-xl font-bold">Galat terbaru</h2>
+      <h2 className="headline mt-12 mb-3 text-4xl">Galat terbaru</h2>
       {d.errors.length ? (
         <Table head={["Waktu", "Asal", "Pesan"]}>
           {d.errors.map((e, i) => (

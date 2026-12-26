@@ -6,7 +6,7 @@ export default function NotFound() {
     <>
       <SiteNav />
       <main className="wrap py-24">
-        <h1 className="text-4xl font-bold tracking-tight">Halaman ini tidak ditemukan</h1>
+        <h1 className="headline text-6xl">Halaman ini tidak ditemukan</h1>
         <p className="mt-3 mb-7">Alamatnya mungkin salah ketik atau halamannya sudah dipindahkan.</p>
         <LinkButton href="/">Buka beranda</LinkButton>
       </main>

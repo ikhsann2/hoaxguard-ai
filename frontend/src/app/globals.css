@@ -1,47 +1,54 @@
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/archivo/wdth.css";
 @import "@fontsource-variable/newsreader";
 @import "tailwindcss";
 
 /*
-  Dua suara: Schibsted Grotesk untuk HoaxGuard, Newsreader untuk teks yang sedang diperiksa.
-  Pembaca selalu tahu mana kata kami dan mana kata berita.
+  Meja redaksi: hijau botol untuk tinta, kuning stabilo untuk penanda, merah untuk cap, merah muda kertas nota.
+  Archivo dipakai dari lebar 62% (judul) sampai 100% (isi). Newsreader khusus untuk teks yang sedang diperiksa.
 */
 @theme {
-  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
   --font-news: "Newsreader Variable", Georgia, serif;
 
-  --color-navy: #0b1f3f;
-  --color-deep: #143566;
-  --color-blue: #1d5bbf;
-  --color-ice: #eaf1fb;
-  --color-line: #cfdbec;
-  --color-slate: #51617a;
-  --color-cyan: #19b3cf;
+  --color-ink: #0f3a2d;
+  --color-moss: #1c5845;
+  --color-marker: #ffd23f;
+  --color-stamp: #d3341f;
+  --color-blush: #f8d5d0;
+  --color-pen: #2743b8;
+  --color-tint: #edf2ea;
+  --color-line: #c9d6cb;
+  --color-edge: #7d9486;
+  --color-soft: #33584b;
+  --color-slate: #546b61;
 
-  --color-ok: #0f7b5f;
-  --color-bad: #b3261e;
-  --color-warn: #a65300;
-  --color-mixed: #6b4ba3;
+  --color-ok: #14794a;
+  --color-bad: #c22d1a;
+  --color-warn: #a34d00;
+  --color-mixed: #7540a8;
 
-  --radius-sm: 3px;
-  --radius-md: 5px;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --ease-press: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --ease-slide: cubic-bezier(0.3, 0.8, 0.2, 1);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    interpolate-size: allow-keywords;
   }
   body {
-    @apply bg-white font-sans text-navy antialiased;
-    font-size: 1rem;
+    @apply bg-white font-sans text-ink antialiased;
+    font-size: 1.0313rem;
     line-height: 1.6;
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
-    line-height: 1.15;
+    line-height: 1.1;
   }
   a,
   button,
@@ -52,62 +59,291 @@
     outline-offset: 3px;
   }
   :focus-visible {
-    outline: 3px solid var(--color-cyan);
+    outline: 3px solid var(--color-pen);
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-marker);
   }
   button:not(:disabled),
   summary {
     cursor: pointer;
   }
   ::selection {
-    background: #bfe9f2;
+    background: var(--color-marker);
+    color: var(--color-ink);
   }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.35s var(--ease-slide),
+      content-visibility 0.35s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
   }
 }
 
 @layer components {
+  /* Judul koran: rapat, tinggi, tebal */
+  .headline {
+    font-stretch: 66%;
+    font-weight: 800;
+    letter-spacing: -0.012em;
+    line-height: 0.95;
+  }
   .field {
-    @apply w-full rounded-md border border-[#8a9bb5] bg-white px-3 py-2.5 text-navy placeholder:text-[#66758d];
+    @apply w-full rounded-md border border-edge bg-white px-3 py-2.5 text-ink placeholder:text-slate;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.2s;
   }
   .field:focus {
-    @apply border-blue;
+    @apply border-ink;
+    outline: none;
+    box-shadow: 0 0 0 4px var(--color-marker);
   }
   .wrap {
-    @apply mx-auto w-full max-w-[1160px] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8;
   }
   .prose-doc h2 {
-    @apply mt-9 mb-2 text-xl font-semibold;
+    @apply mt-9 mb-2 text-xl font-bold;
   }
   .prose-doc p,
   .prose-doc li {
-    @apply max-w-[70ch] text-[#2b3d5a];
+    @apply max-w-[70ch] text-soft;
   }
   .prose-doc ul {
     @apply list-disc space-y-1 pl-5;
   }
-}
 
-/* Penanda pada teks berita: garis bawah tebal seperti stabilo editor */
-.mark {
-  background: linear-gradient(transparent 62%, #a9e3ee 62%, #a9e3ee 92%, transparent 92%);
-  @apply px-0.5 text-left;
-}
-.mark[aria-pressed="true"] {
-  background: #a9e3ee;
-}
+  /* Tombol: isian menyapu dari kiri seperti stabilo */
+  .btn {
+    @apply relative isolate inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-md px-4 font-bold;
+    color: var(--base);
+    transition:
+      color 0.2s,
+      transform 0.15s;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fill);
+    transform: translateX(calc(-100% - 2rem)) skewX(-14deg);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-slide);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled)::before {
+      transform: scaleX(1.25);
+    }
+    .btn:hover:not(:disabled) {
+      color: var(--on-fill);
+    }
+  }
 
-@keyframes sweep {
-  to {
-    transform: translateX(350%);
+  /* Tautan: garis bawah ditarik ulang saat disentuh */
+  .link {
+    @apply font-semibold text-pen;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat;
+  }
+  @media (hover: hover) {
+    .link:hover {
+      animation: redraw 0.45s var(--ease-slide);
+    }
+  }
+
+  /* Cap karet. Topeng derau membuat tintanya tidak rata seperti cap sungguhan. */
+  .stamp {
+    display: inline-block;
+    border: 0.16em solid currentColor;
+    border-radius: 0.18em;
+    padding: 0.18em 0.42em 0.14em;
+    font-stretch: 72%;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+    text-align: center;
+    rotate: -7deg;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.1'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .slam {
+    animation: slam 0.42s var(--ease-slide) both;
+    animation-delay: var(--d, 0s);
+  }
+  .thud {
+    animation: thud 0.3s ease-out both;
+    animation-delay: calc(var(--d, 0s) + 0.24s);
+  }
+
+  /* Stabilo yang ditarik melewati teks */
+  .hl {
+    background: linear-gradient(transparent 12%, var(--hl, var(--color-marker)) 12%, var(--hl, var(--color-marker)) 90%, transparent 90%) 0 0 / 100% 100% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 0 0.12em;
+    margin: 0 -0.12em;
+    animation: mark 0.55s var(--ease-slide) both;
+    animation-delay: var(--d, 0s);
+  }
+  .wait .hl,
+  .wait.hl,
+  .wait .slam,
+  .wait .thud {
+    animation-play-state: paused;
+  }
+
+  /* Tepi sobekan nota */
+  .torn {
+    --s: 9px;
+    padding-bottom: calc(var(--s) * 2);
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--s) * 2) var(--s) repeat-x,
+      linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--s) + 0.5px) no-repeat;
+  }
+
+  .pop {
+    animation: pop 0.45s var(--ease-press) both;
+    animation-delay: var(--d, 0s);
+  }
+  .grow-x {
+    transform-origin: left;
+    animation: grow-x 0.8s var(--ease-slide) both;
+    animation-delay: var(--d, 0s);
+  }
+  .grow-y {
+    transform-origin: bottom;
+    animation: grow-y 0.6s var(--ease-slide) both;
+    animation-delay: var(--d, 0s);
+  }
+  .draw path {
+    stroke-dasharray: 30;
+    animation: draw 0.4s ease-out both;
+  }
+  .turn {
+    animation: turn 0.28s var(--ease-slide) both;
+  }
+  .scan {
+    background: linear-gradient(var(--color-marker), var(--color-marker)) no-repeat;
+    background-size: 28% 100%;
+    animation: scan 2.2s ease-in-out infinite alternate;
+  }
+  .belt {
+    animation: belt 42s linear infinite;
+  }
+  .belt-stop .belt {
+    animation-play-state: paused;
+  }
+  @media (hover: hover) {
+    .belt:hover {
+      animation-play-state: paused;
+    }
   }
 }
-.sweep {
-  animation: sweep 1.6s ease-in-out infinite;
+
+@keyframes slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(9deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.93);
+  }
+  75% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes thud {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translate(2px, 4px) rotate(0.5deg);
+  }
+  60% {
+    transform: translate(-2px, 1px) rotate(-0.3deg);
+  }
+}
+@keyframes mark {
+  from {
+    background-size: 0% 100%;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 30;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+@keyframes redraw {
+  from {
+    background-size: 0 1.5px;
+  }
+}
+@keyframes scan {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes belt {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-play-state: running !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .belt {
+    animation: none !important;
+  }
 }

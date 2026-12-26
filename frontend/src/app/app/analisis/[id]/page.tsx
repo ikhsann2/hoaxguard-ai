@@ -17,21 +17,16 @@ function StepRow({ s }: { s: Step }) {
   return (
     <li className={`grid grid-cols-[1.75rem_1fr] gap-x-3 border-b border-line py-3 ${s.state === "waiting" ? "text-slate" : ""}`}>
       <span className="pt-0.5" aria-hidden="true">
-        {s.state === "done" && <Check size={20} className="text-ok" strokeWidth={2.8} />}
-        {s.state === "failed" && <X size={20} className="text-bad" strokeWidth={2.8} />}
+        {s.state === "done" && <Check size={22} className="draw text-ok" strokeWidth={3} />}
+        {s.state === "failed" && <X size={22} className="draw text-bad" strokeWidth={3} />}
         {s.state === "skipped" && <Minus size={20} className="text-slate" />}
       </span>
       <div>
-        <p className={run ? "font-semibold" : ""}>
-          {s.label}
+        <p className="font-semibold">
+          <span className={run ? "scan -mx-1 px-1" : ""}>{s.label}</span>
           <span className="sr-only">, {STATE_TEXT[s.state]}</span>
         </p>
-        {run && (
-          <div className="mt-2 h-1 max-w-60 overflow-hidden rounded-full bg-line">
-            <div className="sweep h-full w-2/5 bg-blue" />
-          </div>
-        )}
-        {s.detail && <p className="text-sm text-slate">{s.detail}</p>}
+        {s.detail && <p className="turn text-[0.95rem] text-slate">{s.detail}</p>}
       </div>
     </li>
   );
@@ -79,7 +74,7 @@ function Actions({ r, set }: { r: Report; set: (r: Report) => void }) {
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       {link && (
         <p className="[overflow-wrap:anywhere]">
-          Tautan berbagi: <a href={link} className="text-blue underline underline-offset-4">{link}</a>{" "}
+          Tautan berbagi: <a href={link} className="link">{link}</a>{" "}
           <Button look="quiet" className="ml-2" onClick={() => run(async () => (await api(`/analysis/${r.id}/share`, { method: "DELETE" }), set({ ...r, share_token: null }), "Tautan dicabut."))}>Cabut tautan</Button>
         </p>
       )}
@@ -102,7 +97,7 @@ function Actions({ r, set }: { r: Report; set: (r: Report) => void }) {
           <Button type="submit">Kirim pengaduan</Button>
         </form>
       )}
-      <dialog ref={dialog} aria-labelledby="hapus" className="m-auto max-w-md rounded-md p-7 text-navy backdrop:bg-navy/60">
+      <dialog ref={dialog} aria-labelledby="hapus" className="m-auto max-w-md rounded-md p-7 text-ink open:pop backdrop:bg-ink/70">
         <h2 id="hapus" className="text-xl font-bold">Hapus laporan ini?</h2>
         <p className="mt-2 mb-6">Berita, gambar, dan laporannya dihapus permanen. Kuota yang sudah dipakai tidak kembali.</p>
         <div className="flex gap-3">
@@ -138,8 +133,10 @@ export default function Page() {
   if (r.state === "done") return <ReportView r={r} actions={<Actions r={r} set={setData} />} />;
   return (
     <div className="max-w-2xl">
-      <h1 className="text-3xl font-bold tracking-tight">{r.state === "failed" ? "Analisis tidak selesai" : r.state === "queued" ? "Menunggu giliran" : "Sedang diperiksa"}</h1>
-      <p className="mt-3 line-clamp-3 font-news text-xl [overflow-wrap:anywhere]">{r.title}</p>
+      <h1 className="headline text-5xl">{r.state === "failed" ? "Analisis tidak selesai" : r.state === "queued" ? "Menunggu giliran" : "Sedang diperiksa"}</h1>
+      <div className="mt-5 w-fit max-w-full rounded-[1.4rem] rounded-tl-none bg-tint px-6 py-4">
+        <p className={`line-clamp-4 font-news text-2xl leading-normal [overflow-wrap:anywhere] ${active ? "scan" : ""}`}>{r.submitted_text || r.title}</p>
+      </div>
       {r.state === "failed" ? (
         <div className="mt-6 space-y-5">
           <Notice tone="error">{r.error}</Notice>
@@ -150,7 +147,7 @@ export default function Page() {
         <p className="mt-4 text-slate">Halaman ini diperbarui sendiri. Kamu boleh menutupnya dan membuka hasilnya nanti dari riwayat.</p>
       )}
       {r.steps.length > 0 && (
-        <ol className="mt-7 border-t border-line" aria-live="polite">
+        <ol className="mt-7 border-t-2 border-ink" aria-live="polite">
           {r.steps.map((s) => (
             <StepRow key={s.key} s={s} />
           ))}

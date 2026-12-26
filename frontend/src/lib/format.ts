@@ -1,18 +1,18 @@
 import type { ClaimStatus, Report, Status } from "./types";
 
-export const STATUS: Record<Status, { label: string; tone: string; text: string }> = {
-  TRUE: { label: "Terbukti benar", tone: "bg-ok", text: "text-ok" },
-  FALSE: { label: "Terbukti salah / hoaks", tone: "bg-bad", text: "text-bad" },
-  MISLEADING: { label: "Menyesatkan", tone: "bg-warn", text: "text-warn" },
-  UNVERIFIED: { label: "Belum terverifikasi", tone: "bg-slate", text: "text-slate" },
-  MIXED: { label: "Campuran", tone: "bg-mixed", text: "text-mixed" },
+export const STATUS: Record<Status, { label: string; stamp: string; tone: string; text: string }> = {
+  TRUE: { label: "Terbukti benar", stamp: "Benar", tone: "bg-ok", text: "text-ok" },
+  FALSE: { label: "Terbukti salah / hoaks", stamp: "Hoaks", tone: "bg-bad", text: "text-bad" },
+  MISLEADING: { label: "Menyesatkan", stamp: "Menyesatkan", tone: "bg-warn", text: "text-warn" },
+  UNVERIFIED: { label: "Belum terverifikasi", stamp: "Belum terbukti", tone: "bg-slate", text: "text-slate" },
+  MIXED: { label: "Campuran", stamp: "Campuran", tone: "bg-mixed", text: "text-mixed" },
 };
-export const CLAIM: Record<ClaimStatus, { label: string; text: string; bar: string }> = {
-  SUPPORTED: { label: "Didukung bukti", text: "text-ok", bar: "border-ok" },
-  CONTRADICTED: { label: "Dibantah bukti", text: "text-bad", bar: "border-bad" },
-  MISLEADING: { label: "Konteks tidak sesuai", text: "text-warn", bar: "border-warn" },
-  CONFLICTING: { label: "Bukti berselisih", text: "text-mixed", bar: "border-mixed" },
-  INSUFFICIENT: { label: "Bukti belum cukup", text: "text-slate", bar: "border-[#9fb0c8]" },
+export const CLAIM: Record<ClaimStatus, { label: string; text: string }> = {
+  SUPPORTED: { label: "Didukung bukti", text: "text-ok" },
+  CONTRADICTED: { label: "Dibantah bukti", text: "text-bad" },
+  MISLEADING: { label: "Konteks tidak sesuai", text: "text-warn" },
+  CONFLICTING: { label: "Bukti berselisih", text: "text-mixed" },
+  INSUFFICIENT: { label: "Bukti belum cukup", text: "text-slate" },
 };
 export const STRENGTH = { NONE: "Belum ada", WEAK: "Lemah", MEDIUM: "Sedang", STRONG: "Kuat" } as const;
 export const LEVEL = { LOW: "Rendah", MEDIUM: "Sedang", HIGH: "Tinggi" } as const;

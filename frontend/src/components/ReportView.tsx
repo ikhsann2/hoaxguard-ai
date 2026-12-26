@@ -1,16 +1,21 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CLAIM, date, dateTime, IMAGE_VERDICT, ISSUE, KIND, LEVEL, safeUrl, STATUS, STRENGTH } from "@/lib/format";
 import type { Claim, Report, Source } from "@/lib/types";
-import { StatusIcon } from "./ui";
+import { WhenSeen } from "./motion";
+import { Stamp } from "./ui";
+
+const HL: Record<Claim["status"], string> = { SUPPORTED: "#c4ecd2", CONTRADICTED: "#fbcfc8", MISLEADING: "#ffdf9e", CONFLICTING: "#e5d3f7", INSUFFICIENT: "#e1e8df" };
 
 function Meter({ filled, of }: { filled: number; of: number }) {
   return (
     <span className="mt-2 flex gap-1" aria-hidden="true">
       {Array.from({ length: of }, (_, i) => (
-        <i key={i} className={`h-1.5 grow rounded-full ${i < filled ? "bg-blue" : "bg-line"}`} />
+        <i key={i} className="h-2.5 grow overflow-hidden rounded-[1px] bg-line">
+          {i < filled && <i className="grow-x block h-full bg-ink" style={{ "--d": `${0.7 + i * 0.12}s` } as CSSProperties} />}
+        </i>
       ))}
     </span>
   );
@@ -18,8 +23,8 @@ function Meter({ filled, of }: { filled: number; of: number }) {
 
 function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
-    <section className="mt-12" id={id}>
-      <h2 className="mb-4 text-xl font-bold tracking-tight">{title}</h2>
+    <section className="mt-14" id={id}>
+      <h2 className="headline mb-5 text-4xl">{title}</h2>
       {children}
     </section>
   );
@@ -30,7 +35,7 @@ function SourceLink({ s, children }: { s: { url: string; title: string }; childr
   const inner = children ?? s.title;
   if (!href) return <span className="font-semibold">{inner}</span>;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-blue underline underline-offset-4 hover:text-navy">
+    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="link">
       {inner} <ExternalLink size={14} className="inline align-[-1px]" aria-label="buka di tab baru" />
     </a>
   );
@@ -40,8 +45,10 @@ function ClaimBlock({ c, sources }: { c: Claim; sources: Map<string, Source> }) 
   const decisive = c.evidence.filter((e) => e.stance !== "NEUTRAL");
   const neutral = c.evidence.length - decisive.length;
   return (
-    <li className={`border-l-4 pl-5 ${CLAIM[c.status].bar}`}>
-      <p className="font-news text-[1.3rem] leading-snug [overflow-wrap:anywhere]">“{c.claim}”</p>
+    <li>
+      <WhenSeen as="p" className="font-news text-[1.6rem] leading-snug [overflow-wrap:anywhere]">
+        <span className="hl" style={{ "--hl": HL[c.status] } as CSSProperties}>“{c.claim}”</span>
+      </WhenSeen>
       <p className="mt-2">
         <strong className={CLAIM[c.status].text}>{CLAIM[c.status].label}.</strong> {c.explanation}
         {c.central && <span className="text-slate"> Ini klaim utama.</span>}
@@ -52,7 +59,7 @@ function ClaimBlock({ c, sources }: { c: Claim; sources: Map<string, Source> }) 
             const s = sources.get(e.source_id);
             if (!s) return null;
             return (
-              <li key={e.source_id} className="rounded-md bg-ice px-4 py-3">
+              <li key={e.source_id} className="border-l-2 border-ink pl-5">
                 <p>
                   <span className={`font-semibold ${e.stance === "SUPPORT" ? "text-ok" : "text-bad"}`}>{e.stance === "SUPPORT" ? "Mendukung" : "Membantah"}</span>, {s.publisher}
                 </p>
@@ -83,19 +90,22 @@ export function ReportView({ r, actions }: { r: Report; actions?: ReactNode }) {
       <p className="text-slate">
         {KIND[r.kind]}, diperiksa {dateTime(r.finished_at)}
       </p>
-      <h1 className="mt-1 font-news text-3xl leading-tight font-medium [overflow-wrap:anywhere] sm:text-4xl">{r.title}</h1>
+      <h1 className="mt-2 max-w-[24ch] font-news text-4xl leading-tight font-medium [overflow-wrap:anywhere] sm:text-5xl">{r.title}</h1>
       {safeUrl(r.submitted_url) && (
         <p className="mt-2 [overflow-wrap:anywhere]">
           <SourceLink s={{ url: r.submitted_url, title: r.submitted_url }} />
         </p>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-md border border-line">
-        <div className={`flex items-center gap-3 px-5 py-4 text-2xl font-bold text-white sm:px-7 ${STATUS[st].tone}`}>
-          <StatusIcon status={st} size={28} /> {STATUS[st].label}
+      <div className="thud torn mt-7 bg-tint" style={{ "--d": "0.3s" } as CSSProperties}>
+        <div className="px-5 pt-8 sm:px-8 sm:pt-10">
+          <div className="slam w-fit origin-left" style={{ "--d": "0.3s" } as CSSProperties}>
+            <Stamp status={st} className="text-[clamp(2.3rem,9vw,5rem)]" />
+          </div>
+          <p className={`mt-6 text-xl font-bold ${STATUS[st].text}`}>{STATUS[st].label}</p>
+          <p className="mt-1 max-w-[68ch] pb-7 text-lg [overflow-wrap:anywhere]">{r.summary}</p>
         </div>
-        <p className="px-5 py-5 text-lg [overflow-wrap:anywhere] sm:px-7">{r.summary}</p>
-        <dl className="grid border-t border-line sm:grid-cols-3 sm:divide-x sm:divide-line">
+        <dl className="grid border-t-2 border-dashed border-ink/40 pb-3 sm:grid-cols-3">
           <div className="px-5 py-4 sm:px-7">
             <dt className="text-sm text-slate">Kekuatan bukti</dt>
             <dd className="font-semibold">
@@ -122,7 +132,7 @@ export function ReportView({ r, actions }: { r: Report; actions?: ReactNode }) {
       {actions}
 
       <Section title="Klaim yang diperiksa">
-        <ol className="space-y-8">
+        <ol className="space-y-10">
           {r.claims.map((c, i) => (
             <ClaimBlock key={i} c={c} sources={sources} />
           ))}
@@ -136,8 +146,8 @@ export function ReportView({ r, actions }: { r: Report; actions?: ReactNode }) {
           {r.image.description && <p className="mt-3 max-w-[70ch] text-slate">Isi gambar: {r.image.description}</p>}
           {r.image.ocr_text && (
             <details className="mt-3">
-              <summary className="font-semibold text-blue">Teks yang terbaca di gambar</summary>
-              <p className="mt-2 rounded-md bg-ice px-4 py-3 font-news text-lg whitespace-pre-wrap">{r.image.ocr_text}</p>
+              <summary className="font-semibold text-pen">Teks yang terbaca di gambar</summary>
+              <p className="mt-2 rounded-md bg-tint px-4 py-3 font-news text-lg whitespace-pre-wrap">{r.image.ocr_text}</p>
             </details>
           )}
           {r.image.web_matches.length > 0 && (
@@ -193,7 +203,7 @@ export function ReportView({ r, actions }: { r: Report; actions?: ReactNode }) {
         {r.sources.length === 0 ? (
           <p>Tidak ada sumber relevan yang ditemukan. Itu bukan bukti bahwa beritanya salah.</p>
         ) : (
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="divide-y divide-line border-y-2 border-ink">
             {r.sources.map((s) => (
               <li key={s.id} className="py-4 [overflow-wrap:anywhere]">
                 <SourceLink s={s} />
@@ -222,14 +232,14 @@ export function ReportView({ r, actions }: { r: Report; actions?: ReactNode }) {
         </Section>
       )}
 
-      <div className="mt-12 rounded-md bg-navy px-6 py-6 text-white">
-        <h2 className="text-xl font-bold">Saran untuk pembaca</h2>
-        <p className="mt-1 max-w-[65ch] text-lg text-[#d6e1f1]">{r.recommendation}</p>
+      <div className="mt-14 bg-marker px-6 py-7 sm:px-8">
+        <h2 className="headline text-4xl">Saran untuk pembaca</h2>
+        <p className="mt-2 max-w-[60ch] text-xl leading-snug">{r.recommendation}</p>
       </div>
 
       {r.limitations.length > 0 && (
         <Section title="Keterbatasan pemeriksaan ini">
-          <ul className="list-disc space-y-1.5 pl-5 text-[#2b3d5a]">
+          <ul className="list-disc space-y-1.5 pl-5 text-soft">
             {r.limitations.map((x) => (
               <li key={x}>{x}</li>
             ))}

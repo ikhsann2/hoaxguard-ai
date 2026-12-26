@@ -17,8 +17,8 @@ function Editor({ p }: { p: Full }) {
     </Field>
   );
   return (
-    <section className="border-t border-navy py-8">
-      <h2 className="mb-5 text-xl font-bold">{p.name}</h2>
+    <section className="border-t-2 border-ink py-8">
+      <h2 className="headline mb-5 text-4xl">{p.name}</h2>
       <ActionForm
         submit="Simpan paket"
         action={async (d) => {
@@ -50,8 +50,8 @@ function Editor({ p }: { p: Full }) {
         <Field label="Deskripsi"><input className="field" name="description" defaultValue={p.description} /></Field>
         <Field label="Daftar fitur" hint="Satu fitur per baris. Tampil di halaman harga."><textarea className="field min-h-36" name="features" defaultValue={p.features.join("\n")} /></Field>
         <div className="flex flex-wrap gap-6">
-          <label className="flex items-center gap-2"><input type="checkbox" name="pdf" defaultChecked={p.limits.pdf} className="size-5 accent-blue" /> Ekspor PDF</label>
-          {p.id !== "free" && <label className="flex items-center gap-2"><input type="checkbox" name="is_active" defaultChecked={p.is_active} className="size-5 accent-blue" /> Paket ditawarkan</label>}
+          <label className="flex items-center gap-2"><input type="checkbox" name="pdf" defaultChecked={p.limits.pdf} className="size-5 accent-pen" /> Ekspor PDF</label>
+          {p.id !== "free" && <label className="flex items-center gap-2"><input type="checkbox" name="is_active" defaultChecked={p.is_active} className="size-5 accent-pen" /> Paket ditawarkan</label>}
         </div>
         {saved && <Notice tone="ok">Paket disimpan dan langsung berlaku.</Notice>}
       </ActionForm>

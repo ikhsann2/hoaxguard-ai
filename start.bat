@@ -6,6 +6,7 @@ title HoaxGuard AI
 set "SIAP=1"
 if not exist "frontend\.next\BUILD_ID" set "SIAP="
 if not exist "backend\.venv\Scripts\uvicorn.exe" set "SIAP="
+fc VERSI backend\data\versi-terpasang.txt >nul 2>&1 || set "SIAP="
 if not defined SIAP (
   call "%~dp0pasang.bat" auto
   if errorlevel 1 exit /b 1
@@ -17,6 +18,7 @@ pushd backend
 if errorlevel 1 (popd & pause & exit /b 1)
 popd
 
+curl -s -f -o nul http://localhost:3100/api/health && goto siap
 start "HoaxGuard backend" /min /d "%~dp0backend" cmd /c ".venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8100 --no-access-log > data\backend.log 2>&1"
 start "HoaxGuard website" /min /d "%~dp0frontend" cmd /c "npm run start > ..\backend\data\website.log 2>&1"
 

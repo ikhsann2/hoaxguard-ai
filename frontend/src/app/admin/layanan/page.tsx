@@ -62,7 +62,7 @@ export default function Page() {
       {!data && !error && <Loading />}
       {data && GROUPS.map(([title, note, keys]) => (
         <section key={title} className="mb-12">
-          <h2 className="text-xl font-bold">{title}</h2>
+          <h2 className="headline text-4xl">{title}</h2>
           {note && <p className="mb-2 max-w-[70ch] text-slate">{note}</p>}
           {keys.map((k) => by.get(k) && <Row key={k} s={by.get(k)!} reload={reload} />)}
         </section>

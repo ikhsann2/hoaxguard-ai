@@ -23,25 +23,25 @@ export default function Page() {
       <Notice>
         {d.overall.n < 100 ? `Baru ${d.overall.n} laporan yang ditinjau manusia. Angka di bawah belum cukup untuk mengklaim tingkat akurasi apa pun.` : `Dihitung dari ${d.overall.n} laporan yang ditinjau manusia. Lakukan pengujian independen sebelum mempublikasikan angka akurasi.`}
       </Notice>
-      <h2 className="mt-10 mb-3 text-xl font-bold">Akurasi menurut jenis</h2>
+      <h2 className="headline mt-10 mb-3 text-4xl">Akurasi menurut jenis</h2>
       <Table head={["Jenis", "Ditinjau", "Akurasi", "Akurasi saat memutuskan", "Cakupan"]}>
         {([["Semua", d.overall], [KIND.text, d.by_kind.text], [KIND.image, d.by_kind.image], [KIND.url, d.by_kind.url]] as [string, M][]).map(([k, m]) => (
           <tr key={k}><td className="font-semibold">{k}</td><td>{m.n}</td><td>{percent(m.accuracy)}</td><td>{percent(m.decided_accuracy)}</td><td>{percent(m.coverage)}</td></tr>
         ))}
       </Table>
-      <h2 className="mt-10 mb-3 text-xl font-bold">Ketepatan tiap status</h2>
+      <h2 className="headline mt-10 mb-3 text-4xl">Ketepatan tiap status</h2>
       <Table head={["Status", "Precision", "Recall", "F1", "Jumlah label"]}>
         {ORDER.map((s) => {
           const p = d.overall.per_label[s];
           return <tr key={s}><td className={`font-semibold ${STATUS[s].text}`}>{STATUS[s].label}</td><td>{percent(p.precision)}</td><td>{percent(p.recall)}</td><td>{percent(p.f1)}</td><td>{p.support}</td></tr>;
         })}
       </Table>
-      <h2 className="mt-10 mb-1 text-xl font-bold">Confusion matrix</h2>
+      <h2 className="headline mt-10 mb-1 text-4xl">Confusion matrix</h2>
       <p className="mb-3 text-slate">Baris adalah penilaian manusia, kolom adalah hasil sistem.</p>
       <Table head={["", ...ORDER.map((s) => STATUS[s].label)]}>
         {ORDER.map((h) => <tr key={h}><td className="font-semibold">{STATUS[h].label}</td>{ORDER.map((p) => <td key={p} className={`tabular-nums ${h === p ? "font-bold text-ok" : ""}`}>{d.overall.matrix[h][p]}</td>)}</tr>)}
       </Table>
-      <h2 className="mt-12 mb-3 text-xl font-bold">Menunggu ditinjau</h2>
+      <h2 className="headline mt-12 mb-3 text-4xl">Menunggu ditinjau</h2>
       {d.queue.length ? <AnalysisList items={d.queue} base="/admin/kualitas" /> : <p className="text-slate">Semua laporan sudah ditinjau.</p>}
     </>
   );

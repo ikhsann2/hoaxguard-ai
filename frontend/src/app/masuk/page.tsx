@@ -32,7 +32,7 @@ function Form() {
         <Field label="Password">
           <input className="field" name="password" type="password" autoComplete="current-password" required />
         </Field>
-        <Link href="/lupa-password" className="inline-block text-blue underline underline-offset-4">
+        <Link href="/lupa-password" className="inline-block link">
           Lupa password
         </Link>
       </ActionForm>
@@ -43,7 +43,7 @@ function Form() {
 
 export default function Page() {
   return (
-    <AuthShell title="Masuk" foot={<>Belum punya akun? <Link href="/daftar" className="text-blue underline underline-offset-4">Buat akun</Link></>}>
+    <AuthShell title="Masuk" foot={<>Belum punya akun? <Link href="/daftar" className="link">Buat akun</Link></>}>
       <Suspense>
         <Form />
       </Suspense>

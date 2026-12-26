@@ -13,7 +13,7 @@ export default function Page() {
     <AuthShell
       title="Buat akun"
       intro="Akun gratis mendapat 5 kali analisis."
-      foot={<>Sudah punya akun? <Link href="/masuk" className="text-blue underline underline-offset-4">Masuk</Link></>}
+      foot={<>Sudah punya akun? <Link href="/masuk" className="link">Masuk</Link></>}
     >
       <ActionForm
         submit="Buat akun"
@@ -35,10 +35,10 @@ export default function Page() {
           <input className="field" name="password" type="password" autoComplete="new-password" minLength={8} required />
         </Field>
         <label className="flex gap-3">
-          <input type="checkbox" name="terms" required className="mt-1 size-5 shrink-0 accent-blue" />
+          <input type="checkbox" name="terms" required className="mt-1 size-5 shrink-0 accent-pen" />
           <span>
-            Saya menyetujui <Link href="/syarat" className="text-blue underline underline-offset-4">syarat layanan</Link> dan{" "}
-            <Link href="/privasi" className="text-blue underline underline-offset-4">kebijakan privasi</Link>.
+            Saya menyetujui <Link href="/syarat" className="link">syarat layanan</Link> dan{" "}
+            <Link href="/privasi" className="link">kebijakan privasi</Link>.
           </span>
         </label>
       </ActionForm>

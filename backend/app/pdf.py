@@ -9,10 +9,10 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import HRFlowable, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-NAVY, BLUE, GREY = HexColor("#0B1F3F"), HexColor("#1D5BBF"), HexColor("#51617A")
+NAVY, BLUE, GREY = HexColor("#0F3A2D"), HexColor("#2743B8"), HexColor("#546B61")
 STATUS = {
-    "TRUE": ("Terbukti benar", "#0F7B5F"), "FALSE": ("Terbukti salah / hoaks", "#B3261E"), "MISLEADING": ("Menyesatkan", "#A65300"),
-    "UNVERIFIED": ("Belum terverifikasi", "#51617A"), "MIXED": ("Campuran", "#6B4BA3"),
+    "TRUE": ("Terbukti benar", "#14794A"), "FALSE": ("Terbukti salah / hoaks", "#C22D1A"), "MISLEADING": ("Menyesatkan", "#A34D00"),
+    "UNVERIFIED": ("Belum terverifikasi", "#546B61"), "MIXED": ("Campuran", "#7540A8"),
 }
 CLAIM = {"SUPPORTED": "Didukung bukti", "CONTRADICTED": "Dibantah bukti", "MISLEADING": "Konteks tidak sesuai", "CONFLICTING": "Bukti berselisih", "INSUFFICIENT": "Bukti belum cukup"}
 STRENGTH = {"NONE": "Belum ada", "WEAK": "Lemah", "MEDIUM": "Sedang", "STRONG": "Kuat"}
@@ -89,8 +89,8 @@ def report_pdf(r: dict) -> bytes:
             KeepTogether([
                 _p(s["title"]),
                 _p(f"{s['publisher']} ({s['credibility'].get('label', '')}). Terbit {wib(s['published_at'])}. Diakses {wib(s['accessed_at'])}.", small),
-                Paragraph(f'<font color="#1D5BBF">{_latin(s["url"])}</font>', small) if not s["url"].startswith(("http://", "https://")) else
-                Paragraph(f'<link href="{_latin(s["url"]).replace(chr(34), "%22")}" color="#1D5BBF">{_latin(s["url"])}</link>', small),
+                Paragraph(f'<font color="#2743B8">{_latin(s["url"])}</font>', small) if not s["url"].startswith(("http://", "https://")) else
+                Paragraph(f'<link href="{_latin(s["url"]).replace(chr(34), "%22")}" color="#2743B8">{_latin(s["url"])}</link>', small),
             ]),
             Spacer(1, 5),
         ]

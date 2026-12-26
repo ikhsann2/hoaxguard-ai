@@ -1,46 +1,30 @@
-import { MarkedMessage } from "@/components/MarkedMessage";
+import { CaseBoard } from "@/components/CaseBoard";
+import { ChainBelt } from "@/components/ChainBelt";
+import { HeroMessage } from "@/components/HeroMessage";
+import { WhenSeen } from "@/components/motion";
 import { Pricing } from "@/components/Pricing";
 import { SiteFooter, SiteNav } from "@/components/Site";
-import { LinkButton, StatusIcon } from "@/components/ui";
-import { STATUS } from "@/lib/format";
-import type { Status } from "@/lib/types";
+import { StampDesk } from "@/components/StampDesk";
+import { LinkButton } from "@/components/ui";
 
-const FLOW = [
-  ["Memecah berita menjadi klaim", "Satu berita bisa memuat beberapa klaim. Masing-masing diperiksa sendiri, tanpa mengubah angka, nama, atau tanggalnya."],
-  ["Mencari ke banyak tempat", "Mesin pencari, arsip berita, arsip pemeriksa fakta, dan media sosial, dengan beberapa variasi kata kunci."],
-  ["Membaca dan menilai sumber", "Penerbit, penulis, tanggal terbit, dan rujukannya dicatat. Berita salinan digabung menjadi satu suara."],
-  ["Membandingkan klaim dengan bukti", "AI menandai kutipan yang mendukung atau membantah. Kutipan yang tidak ada di sumber aslinya dibuang."],
-  ["Menyimpulkan, atau menahan diri", "Kesimpulan mengikuti aturan bukti yang tetap. Bila buktinya kurang, hasilnya belum terverifikasi."],
-];
-const FEATURES = [
-  ["Teks dan pesan berantai", "Tempel isi pesan WhatsApp, unggahan, atau paragraf berita."],
-  ["Gambar dan tangkapan layar", "Teks di dalam gambar dibaca, lalu jejak gambar dicari untuk mengetahui apakah pernah dipakai sebelumnya."],
-  ["Tautan artikel", "Isi artikel diambil dari alamatnya, lalu dibandingkan dengan penerbit lain."],
-  ["Laporan yang bisa dibagikan", "Kirim tautan laporan ke grup, salin ringkasannya, atau unduh PDF."],
-  ["Kelengkapan riset yang jujur", "Setiap laporan menyebut layanan mana yang menjawab, gagal, atau belum aktif."],
-  ["Pengaduan hasil", "Bila hasilnya keliru, laporkan. Peninjauan manusia dipakai untuk mengukur akurasi."],
+const INPUTS = [
+  ["Pesan berantai", "Tempel isinya apa adanya, termasuk tanda serunya. Yang diperiksa klaimnya, bukan gaya tulisnya."],
+  ["Foto atau tangkapan layar", "Teks di gambar dibaca, lalu jejak fotonya dicari. Foto lama yang diaku baru biasanya ketahuan di sini."],
+  ["Tautan berita", "Cukup alamatnya. Isi artikelnya diambil lalu dibandingkan dengan penerbit lain."],
 ];
 const TECH = [
-  ["Gemini atau Claude", "Memahami isi berita, membaca gambar, dan membandingkan klaim dengan kutipan sumber"],
-  ["Pencarian hybrid", "Mengambil bagian artikel yang paling relevan dari kecocokan kata dan makna"],
-  ["Natural language inference", "Pembanding kedua yang berjalan lokal, opsional"],
-  ["Sidik gambar dan metadata", "Mengenali gambar yang sama walau sudah dikompresi"],
-  ["Mesin keputusan berbasis aturan", "Menentukan status akhir dari bukti tercatat, bukan dari pendapat model"],
-];
-const MEANING: [Status, string][] = [
-  ["TRUE", "Sumber kredibel yang independen mendukung klaim utama."],
-  ["FALSE", "Bukti kuat yang bisa ditelusuri membantah klaim utama."],
-  ["MISLEADING", "Ada unsur benar, tetapi waktu, tempat, gambar, atau konteksnya keliru."],
-  ["MIXED", "Sebagian klaim benar dan sebagian lainnya salah."],
-  ["UNVERIFIED", "Buktinya belum cukup untuk memutuskan."],
+  ["Gemini atau Claude", "membaca berita dan gambar, lalu menunjuk kutipan yang relevan"],
+  ["Pencarian hybrid", "mencari bagian artikel lewat kecocokan kata dan makna"],
+  ["Sidik gambar", "mengenali foto yang sama walau sudah dikompresi WhatsApp"],
+  ["Aturan bukti", "memutuskan hasil akhir dari sumber yang tercatat"],
 ];
 const FAQ = [
-  ["Apakah hasilnya selalu benar?", "Tidak. HoaxGuard mempercepat pencarian bukti dan menunjukkan alasannya, tetapi bisa keliru. Karena itu semua sumber ditampilkan supaya kamu bisa memeriksanya sendiri."],
-  ["Kenapa tidak ada persentase keyakinan?", "Angka persen baru berarti bila sudah diuji terhadap banyak contoh nyata. Sebelum pengujian itu selesai, kami menampilkan tingkat rendah, sedang, atau tinggi."],
-  ["Berita saya berstatus belum terverifikasi. Apakah itu hoaks?", "Bukan. Artinya belum ada cukup bukti untuk mendukung atau membantahnya. Tahan dulu sebelum membagikan, lalu periksa lagi nanti."],
-  ["Kalau banyak akun membagikannya, bukankah berarti benar?", "Tidak. Unggahan media sosial hanya dipakai untuk melihat peredaran. Bobotnya sebagai bukti adalah nol."],
-  ["Apakah analisis yang gagal mengurangi kuota?", "Tidak. Kuota dikembalikan otomatis bila proses gagal."],
-  ["Apakah uji coba akan menagih saya otomatis?", "Tidak. Uji coba berakhir sendiri setelah 7 hari dan tidak meminta data kartu."],
+  ["Hasilnya pasti benar?", "Tidak. HoaxGuard mempercepat pencarian bukti dan menunjukkan alasannya, tapi bisa keliru. Karena itu semua sumber ditampilkan supaya kamu bisa memeriksanya sendiri."],
+  ["Kenapa tidak ada persentase keyakinan?", "Angka persen baru berarti kalau sudah diuji ke banyak contoh nyata. Sebelum itu selesai, kami hanya menampilkan rendah, sedang, atau tinggi."],
+  ["Berita saya belum terverifikasi. Berarti hoaks?", "Bukan. Artinya buktinya belum cukup untuk mendukung atau membantah. Tahan dulu, lalu periksa lagi nanti."],
+  ["Yang membagikan sudah ribuan orang, masa salah?", "Bisa saja. Ramai dibagikan hanya menunjukkan pesannya beredar. Sebagai bukti, bobotnya nol."],
+  ["Kalau analisisnya gagal, kuota saya hilang?", "Tidak. Kuotanya dikembalikan otomatis."],
+  ["Uji coba 7 hari akan menagih saya diam-diam?", "Tidak. Uji coba berakhir sendiri dan kami tidak meminta data kartu."],
 ];
 
 export default function Landing() {
@@ -48,129 +32,86 @@ export default function Landing() {
     <>
       <SiteNav />
       <main>
-        <section className="bg-navy text-white">
-          <div className="wrap grid items-center gap-12 pt-12 pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pt-16 lg:pb-28">
+        <section className="overflow-hidden bg-marker">
+          <div className="wrap grid gap-x-12 gap-y-12 pt-8 pb-14 lg:grid-cols-[1.02fr_1fr] lg:pt-12 lg:pb-20">
             <div>
-              <h1 className="text-[2.75rem] leading-[1.04] font-bold tracking-tight sm:text-6xl">Jangan Percaya Sebelum Terverifikasi.</h1>
-              <p className="mt-6 max-w-[46ch] text-lg text-[#d6e1f1]">
-                Kirim teks, gambar, atau tautan berita. HoaxGuard mencari sumbernya, membandingkan isinya, dan menunjukkan bukti di balik setiap kesimpulan.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <LinkButton href="/app/verifikasi" look="light" className="px-6 text-lg">
+              <h1 className="headline text-[clamp(4rem,17.5vw,8.6rem)] leading-[0.86]! lg:text-[clamp(6rem,10.4vw,8.6rem)]">Jangan Percaya Sebelum Terverifikasi.</h1>
+              <p className="mt-7 max-w-[40ch] text-xl leading-snug">Ada pesan mencurigakan di grup? Kirim ke sini. Kami cari sumbernya, bandingkan isinya, lalu tunjukkan buktinya ke kamu.</p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <LinkButton href="/app/verifikasi" className="min-h-14! px-7 text-xl [--fill:#fff]!">
                   Mulai Verifikasi
                 </LinkButton>
-                <span className="text-[#b9c9e2]">5 analisis gratis, tanpa kartu</span>
+                <span className="font-semibold">Gratis 5 kali, tanpa kartu</span>
               </div>
             </div>
-            <MarkedMessage />
-          </div>
-        </section>
-
-        <section className="bg-ice py-16 sm:py-20" aria-labelledby="contoh">
-          <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
-            <div>
-              <h2 id="contoh" className="text-3xl font-bold tracking-tight">Laporan yang menunjukkan cara kerjanya</h2>
-              <p className="mt-4 text-[#2b3d5a]">
-                Kamu melihat status tiap klaim, kutipan yang dipakai, dan bagian yang belum terjawab. Contoh ini memperlihatkan bentuk laporan, bukan pemeriksaan berita nyata.
-              </p>
-            </div>
-            <div className="overflow-hidden rounded-md border border-line bg-white" role="img" aria-label="Contoh tampilan laporan verifikasi dengan status menyesatkan">
-              <div className="flex items-center gap-3 bg-warn px-6 py-4 text-xl font-bold text-white">
-                <StatusIcon status="MISLEADING" size={24} /> Menyesatkan
-              </div>
-              <div className="grid gap-px bg-line sm:grid-cols-3">
-                {[["Kekuatan bukti", "Kuat"], ["Keyakinan sistem", "Sedang"], ["Kelengkapan riset", "7 dari 9 layanan"]].map(([k, v]) => (
-                  <div key={k} className="bg-white px-6 py-3">
-                    <p className="text-sm text-slate">{k}</p>
-                    <p className="font-semibold">{v}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="divide-y divide-line px-6">
-                <div className="py-4">
-                  <p className="font-news text-lg">“Foto ini banjir di Makassar pagi ini.”</p>
-                  <p className="mt-1 text-[0.95rem] text-warn">Konteks tidak sesuai. Foto yang sama sudah terbit beberapa tahun sebelumnya.</p>
-                </div>
-                <div className="py-4">
-                  <p className="font-news text-lg">“Semua sekolah diliburkan sampai minggu depan.”</p>
-                  <p className="mt-1 text-[0.95rem] text-slate">Bukti belum cukup. Belum ada pengumuman dari dinas pendidikan.</p>
-                </div>
-              </div>
+            <div className="lg:pt-4">
+              <HeroMessage />
             </div>
           </div>
         </section>
+        <ChainBelt />
 
-        <section id="cara-kerja" className="wrap py-16 sm:py-24">
-          <h2 className="max-w-[20ch] text-3xl font-bold tracking-tight sm:text-4xl">Dari pesan masuk sampai kesimpulan</h2>
-          <ol className="mt-10 border-t border-navy">
-            {FLOW.map(([t, d], i) => (
-              <li key={t} className="grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[2.5rem_1fr_1.5fr]">
-                <span className="text-lg font-bold text-blue">{i + 1}</span>
-                <h3 className="text-lg font-semibold">{t}</h3>
-                <p className="text-[#2b3d5a]">{d}</p>
-              </li>
-            ))}
-          </ol>
+        <section id="cara-kerja" className="wrap pt-20 pb-16 sm:pt-28">
+          <h2 className="headline mb-8 max-w-[14ch] text-6xl sm:text-7xl lg:mb-0">Begini cara satu pesan diperiksa</h2>
+          <CaseBoard />
         </section>
 
-        <section className="bg-navy py-16 text-white sm:py-20">
-          <div className="wrap grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight">Lima kemungkinan, bukan dua</h2>
-              <p className="mt-4 text-[#d6e1f1]">Tidak semua berita bisa dibagi menjadi hoaks dan bukan hoaks. Mengakui bahwa bukti belum cukup juga merupakan jawaban.</p>
-            </div>
-            <dl>
-              {MEANING.map(([s, d]) => (
-                <div key={s} className="grid items-center gap-x-6 gap-y-1 border-b border-[#2c4a7a] py-3.5 first:border-t sm:grid-cols-[16rem_1fr]">
-                  <dt className={`inline-flex items-center gap-2 justify-self-start rounded-sm px-2.5 py-1 font-semibold ${STATUS[s].tone}`}>
-                    <StatusIcon status={s} /> {STATUS[s].label}
-                  </dt>
-                  <dd className="text-[#d6e1f1]">{d}</dd>
-                </div>
-              ))}
-            </dl>
+        <section className="bg-blush py-20 sm:py-28">
+          <div className="wrap">
+            <h2 className="headline text-6xl sm:text-7xl">Lima cap, bukan dua</h2>
+            <p className="mt-4 mb-10 max-w-[52ch] text-lg">Dunia tidak cuma berisi hoaks dan bukan hoaks. Coba tekan capnya satu per satu.</p>
+            <StampDesk />
           </div>
         </section>
 
-        <section id="fitur" className="wrap py-16 sm:py-24">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Yang bisa kamu periksa dan bagikan</h2>
-          <dl className="mt-10 grid gap-x-14 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(([t, d]) => (
-              <div key={t}>
-                <dt className="text-lg font-semibold">{t}</dt>
-                <dd className="mt-1.5 text-[#2b3d5a]">{d}</dd>
+        <section id="fitur" className="wrap py-20 sm:py-28">
+          <WhenSeen as="h2" className="headline max-w-[17ch] text-6xl sm:text-7xl">
+            Kirim apa saja <span className="hl">yang bikin ragu</span>
+          </WhenSeen>
+          <dl className="mt-12">
+            {INPUTS.map(([t, d]) => (
+              <div key={t} className="group grid items-baseline gap-x-10 gap-y-2 border-t-2 border-ink py-6 transition-[padding,background-color] duration-300 last:border-b-2 hover:bg-marker sm:grid-cols-2 sm:hover:px-6">
+                <dt className="headline text-4xl sm:text-5xl">{t}</dt>
+                <dd className="max-w-[48ch] text-lg">{d}</dd>
               </div>
             ))}
           </dl>
-          <h2 className="mt-20 text-2xl font-bold tracking-tight">Teknologi di baliknya</h2>
-          <table className="mt-5 w-full text-left">
-            <tbody>
-              {TECH.map(([t, d]) => (
-                <tr key={t} className="border-t border-line align-top last:border-b max-sm:block max-sm:py-3">
-                  <th scope="row" className="py-3 pr-8 font-semibold max-sm:block max-sm:py-0 sm:w-80">{t}</th>
-                  <td className="py-3 text-[#2b3d5a] max-sm:block max-sm:py-0">{d}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section id="harga" className="wrap pb-16 sm:pb-24">
-          <h2 className="mb-8 text-3xl font-bold tracking-tight sm:text-4xl">Harga</h2>
-          <Pricing />
-        </section>
-
-        <section id="faq" className="bg-ice py-16 sm:py-20">
-          <div className="wrap grid gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
-            <h2 className="text-3xl font-bold tracking-tight">Pertanyaan umum</h2>
-            <div className="border-t border-[#b7c9e2]">
-              {FAQ.map(([q, a]) => (
-                <details key={q} className="border-b border-[#b7c9e2] py-4">
-                  <summary className="text-lg font-semibold">{q}</summary>
-                  <p className="mt-2 max-w-[65ch] text-[#2b3d5a]">{a}</p>
-                </details>
-              ))}
+          <div className="mt-16 grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <p className="text-2xl leading-snug font-medium">Hasilnya jadi laporan yang bisa dikirim balik ke grup, disalin, atau diunduh sebagai PDF. Layanan yang gagal menjawab juga ditulis di situ, tidak disembunyikan.</p>
+            <div>
+              <h3 className="mb-3 text-xl font-bold">Yang bekerja di belakangnya</h3>
+              <dl className="space-y-2 text-soft">
+                {TECH.map(([t, d]) => (
+                  <div key={t}>
+                    <dt className="inline font-bold text-ink">{t}</dt> <dd className="inline">{d}.</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
+          </div>
+        </section>
+
+        <section id="harga" className="bg-tint pt-20 pb-24 sm:pt-28">
+          <div className="wrap">
+            <h2 className="headline mb-14 text-6xl sm:text-7xl">Ini notanya</h2>
+            <Pricing />
+          </div>
+        </section>
+
+        <section id="faq" className="wrap grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+          <h2 className="headline text-6xl sm:text-7xl">Yang sering ditanyakan</h2>
+          <div>
+            {FAQ.map(([q, a]) => (
+              <details key={q} name="faq" className="group border-b-2 border-ink first:border-t-2">
+                <summary className="flex list-none items-center justify-between gap-4 py-4 text-xl font-bold [&::-webkit-details-marker]:hidden">
+                  <span className="bg-[linear-gradient(var(--color-marker),var(--color-marker))] bg-[length:0_100%] bg-no-repeat transition-[background-size] duration-300 group-open:bg-[length:100%_100%] group-hover:bg-[length:100%_100%]">{q}</span>
+                  <svg width="22" height="22" viewBox="0 0 22 22" className="shrink-0 transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                    <path d="M11 2v18M2 11h18" stroke="currentColor" strokeWidth="3" />
+                  </svg>
+                </summary>
+                <p className="max-w-[60ch] pb-5 text-lg text-soft">{a}</p>
+              </details>
+            ))}
           </div>
         </section>
       </main>

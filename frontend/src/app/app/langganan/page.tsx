@@ -39,8 +39,8 @@ export default function Page() {
           <Notice tone={msg.tone}>{msg.text}</Notice>
         </div>
       )}
-      <section className="rounded-md bg-ice p-6">
-        <h2 className="text-xl font-bold">Paket {usage.plan_name}</h2>
+      <section className="rounded-md bg-tint p-6">
+        <h2 className="headline text-4xl">Paket {usage.plan_name}</h2>
         <p className="mt-1">
           {usage.used} dari {usage.quota} analisis terpakai. {usage.ends_at ? `Berlaku sampai ${date(usage.ends_at)}.` : "Tidak ada batas waktu."}
           {usage.cancel_at_period_end && " Langganan dihentikan dan tidak akan diperpanjang."}
@@ -58,7 +58,7 @@ export default function Page() {
         <div className="mt-10 grid gap-10 md:grid-cols-2">
           {trial && usage.trial_available && (
             <section>
-              <h2 className="text-xl font-bold">{trial.name}</h2>
+              <h2 className="headline text-4xl">{trial.name}</h2>
               <p className="mt-1 mb-4">{trial.description} Berakhir sendiri tanpa penagihan.</p>
               <Button busy={busy} disabled={!profile.email_verified} onClick={() => act(async () => `Uji coba aktif sampai ${date((await api<{ ends_at: string }>("/subscription/trial", { method: "POST" })).ends_at)}.`)}>
                 Mulai uji coba {trial.duration_days} hari
@@ -67,7 +67,7 @@ export default function Page() {
           )}
           {premium && (
             <section>
-              <h2 className="text-xl font-bold">
+              <h2 className="headline text-4xl">
                 {premium.name}, {rupiah(premium.price_idr)} per {premium.duration_days} hari
               </h2>
               <ul className="mt-2 mb-4 list-disc pl-5">
@@ -96,7 +96,7 @@ export default function Page() {
         </div>
       )}
 
-      <h2 className="mt-14 mb-3 text-xl font-bold">Riwayat pembayaran</h2>
+      <h2 className="headline mt-14 mb-3 text-4xl">Riwayat pembayaran</h2>
       {pays.data?.length ? (
         <ul className="divide-y divide-line border-y border-line">
           {pays.data.map((p) => (
@@ -109,7 +109,7 @@ export default function Page() {
               <span className="font-semibold">{PAY[p.status]}</span>
               <span className="flex gap-5">
                 {p.checkout_url && (
-                  <a href={p.checkout_url} className="inline-flex min-h-11 items-center font-semibold text-blue underline underline-offset-4">
+                  <a href={p.checkout_url} className="inline-flex min-h-11 items-center link">
                     Bayar
                   </a>
                 )}

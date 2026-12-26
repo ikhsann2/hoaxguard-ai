@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 export default function Page() {
   const [sent, setSent] = useState<{ dev_link?: string } | null>(null);
   return (
-    <AuthShell title="Lupa password" intro="Kami kirim tautan untuk membuat password baru." foot={<Link href="/masuk" className="text-blue underline underline-offset-4">Kembali ke halaman masuk</Link>}>
+    <AuthShell title="Lupa password" intro="Kami kirim tautan untuk membuat password baru." foot={<Link href="/masuk" className="link">Kembali ke halaman masuk</Link>}>
       {sent ? (
         <div className="space-y-4">
           <Notice tone="ok">Bila email itu terdaftar, tautannya sudah dikirim. Tautan berlaku 1 jam.</Notice>

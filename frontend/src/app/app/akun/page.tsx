@@ -20,7 +20,7 @@ export default function Page() {
       )}
       <div className="grid gap-14 lg:grid-cols-2">
         <section>
-          <h2 className="text-xl font-bold">Profil</h2>
+          <h2 className="headline text-4xl">Profil</h2>
           <p className="mt-1 mb-5 text-slate">
             {profile.email}, terdaftar sejak {date(profile.created_at)}
           </p>
@@ -41,7 +41,7 @@ export default function Page() {
           </ActionForm>
         </section>
         <section>
-          <h2 className="mb-5 text-xl font-bold">{profile.has_password ? "Ubah password" : "Buat password"}</h2>
+          <h2 className="headline mb-5 text-4xl">{profile.has_password ? "Ubah password" : "Buat password"}</h2>
           <ActionForm
             submit="Simpan password"
             action={async (d) => {

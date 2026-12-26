@@ -15,6 +15,9 @@ if errorlevel 1 (
   goto gagal
 )
 
+rem Hentikan HoaxGuard yang masih berjalan supaya berkasnya bisa diganti
+for %%P in (3100 8100) do for /f "tokens=5" %%I in ('netstat -ano ^| findstr /r /c:"127.0.0.1:%%P .*LISTENING"') do taskkill /f /t /pid %%I >nul 2>&1
+
 echo [1/4] Menyiapkan Python
 if not exist "backend\.venv\Scripts\python.exe" %PY% -m venv "backend\.venv"
 if errorlevel 1 goto gagal
@@ -38,6 +41,7 @@ echo [4/4] Membangun website
 call npm run build
 if errorlevel 1 (popd & goto gagal)
 popd
+copy /y VERSI backend\data\versi-terpasang.txt >nul
 
 echo.
 echo Selesai. Jalankan start.bat untuk membuka HoaxGuard.

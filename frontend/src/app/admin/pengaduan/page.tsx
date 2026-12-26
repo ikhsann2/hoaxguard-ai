@@ -21,7 +21,7 @@ export default function Page() {
               <div>
                 <p className="text-sm text-slate">{c.email}, {dateTime(c.created_at)}</p>
                 <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{c.message}</p>
-                <Link href={`/admin/kualitas/${c.analysis_id}`} className="mt-2 inline-block font-semibold text-blue underline underline-offset-4">Buka laporan</Link>
+                <Link href={`/admin/kualitas/${c.analysis_id}`} className="mt-2 inline-block link">Buka laporan</Link>
               </div>
               {c.status === "resolved" ? <p><strong className="text-ok">Selesai.</strong> {c.response}</p> : (
                 <ActionForm submit="Tandai selesai" action={async (d) => { await api(`/admin/complaints/${c.id}`, { method: "PATCH", body: { status: "resolved", response: d.get("response") } }); reload(); }}>

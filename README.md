@@ -79,3 +79,7 @@ Pengujian memakai jaringan tiruan. Ia memeriksa logika, bukan akurasi terhadap b
 - Classifier XGBoost, LightGBM, dan Random Forest baru bisa dilatih setelah ada minimal 300 laporan berlabel.
 - TikTok dan Meta belum disambungkan karena aksesnya perlu persetujuan khusus.
 - Kebijakan privasi dan syarat layanan masih draf dan perlu tinjauan hukum sebelum dibuka untuk umum.
+
+## Memperbarui
+
+Setelah berkas proyek diganti dengan versi baru, jalankan `start.bat` seperti biasa. Ia membandingkan berkas `VERSI` dengan versi yang terpasang, lalu membangun ulang bila berbeda.

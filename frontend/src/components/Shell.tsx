@@ -40,33 +40,37 @@ function NavList({ admin, isAdmin, close }: { admin: boolean; isAdmin: boolean; 
   const path = usePathname();
   const mode = useSearchParams().get("mode") ?? "teks";
   const router = useRouter();
-  const row = "flex min-h-11 items-center gap-3 rounded-sm px-3 py-2";
+  const row = "group relative isolate flex min-h-11 items-center gap-3 px-3 py-2 font-semibold";
+  const swipe = "absolute inset-y-1 inset-x-0 -z-10 origin-left -skew-x-6 rounded-sm bg-marker transition-transform duration-300 ease-(--ease-slide)";
   return (
     <nav aria-label={admin ? "Admin" : "Dashboard"} className="flex grow flex-col gap-0.5">
       {(admin ? ADMIN_NAV : USER_NAV).map(([href, label, Icon]) => {
         const [p, q] = href.split("?mode=");
         const on = q ? path === p && mode === q : path === p;
         return (
-          <Link key={href} href={href} onClick={close} aria-current={on ? "page" : undefined} className={`${row} ${on ? "bg-white font-semibold text-navy" : "text-[#d6e1f1] hover:bg-deep"}`}>
-            <Icon size={19} aria-hidden="true" /> {label}
+          <Link key={href} href={href} onClick={close} aria-current={on ? "page" : undefined} className={row}>
+            <span className={`${swipe} ${on ? "scale-x-100" : "scale-x-0 opacity-50 group-hover:scale-x-100"}`} aria-hidden="true" />
+            <Icon size={20} aria-hidden="true" className="transition-transform duration-300 group-hover:-rotate-8" /> {label}
           </Link>
         );
       })}
-      <div className="mt-auto flex flex-col gap-0.5 border-t border-[#2c4a7a] pt-3">
+      <div className="mt-auto flex flex-col gap-0.5 border-t-2 border-ink/15 pt-3">
         {isAdmin && (
-          <Link href={admin ? "/app" : "/admin"} onClick={close} className={`${row} text-[#d6e1f1] hover:bg-deep`}>
-            <ShieldCheck size={19} aria-hidden="true" /> {admin ? "Kembali ke dashboard" : "Halaman admin"}
+          <Link href={admin ? "/app" : "/admin"} onClick={close} className={row}>
+            <span className={`${swipe} scale-x-0 opacity-50 group-hover:scale-x-100`} aria-hidden="true" />
+            <ShieldCheck size={20} aria-hidden="true" /> {admin ? "Kembali ke dashboard" : "Halaman admin"}
           </Link>
         )}
         <button
           type="button"
-          className={`${row} text-left text-[#d6e1f1] hover:bg-deep`}
+          className={`${row} text-left`}
           onClick={async () => {
             await api("/auth/logout", { method: "POST" }).catch(() => null);
             router.push("/masuk");
           }}
         >
-          <LogOut size={19} aria-hidden="true" /> Keluar
+          <span className={`${swipe} scale-x-0 opacity-50 group-hover:scale-x-100`} aria-hidden="true" />
+          <LogOut size={20} aria-hidden="true" /> Keluar
         </button>
       </div>
     </nav>
@@ -114,7 +118,7 @@ function EndingBanner({ usage }: { usage: Usage }) {
     <div className="mb-8">
       <Notice>
         {usage.plan_name} berakhir pada {date(usage.ends_at)}. Tidak ada penagihan otomatis.{" "}
-        <Link href="/app/langganan" className="font-semibold text-blue underline underline-offset-4">
+        <Link href="/app/langganan" className="link">
           Lihat paket
         </Link>
       </Notice>
@@ -136,11 +140,11 @@ export function Shell({ admin = false, children }: { admin?: boolean; children: 
   const error = (p.error ?? u.error) as ApiError | null;
   const ready = p.data && u.data;
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
-      <aside className="bg-navy text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:px-4 lg:py-6">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[268px_1fr]">
+      <aside className="border-line bg-tint max-lg:border-b-2 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto lg:px-4 lg:py-6">
         <div className="flex items-center justify-between px-5 py-3 lg:px-3 lg:pt-0 lg:pb-7">
           <Link href="/" aria-label="HoaxGuard, beranda">
-            <Logo light />
+            <Logo />
           </Link>
           <button type="button" className="grid size-11 place-items-center lg:hidden" aria-expanded={open} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}

@@ -1,22 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { ApiError } from "@/lib/api";
-import { Button, Logo, Notice } from "./ui";
+import { Button, Logo, Notice, Stamp } from "./ui";
+
+const CHAIN = ["Info A1, tolong sebarkan", "Kata teman saudara saya begitu", "Mohon maaf sekadar meneruskan"];
 
 export function AuthShell({ title, intro, children, foot }: { title: string; intro?: string; children: ReactNode; foot?: ReactNode }) {
   return (
     <main className="grid min-h-dvh lg:grid-cols-[1fr_1.1fr]">
-      <aside className="flex flex-col justify-between bg-navy px-6 py-6 text-white sm:px-10 lg:py-10">
+      <aside className="flex flex-col justify-between overflow-hidden bg-marker px-6 py-6 sm:px-10 lg:py-10">
         <Link href="/" aria-label="HoaxGuard, beranda">
-          <Logo light />
+          <Logo />
         </Link>
-        <p className="max-w-[18ch] font-news text-4xl leading-tight max-lg:hidden">“Katanya sih begitu” bukan sumber.</p>
+        <div className="max-lg:hidden" aria-hidden="true">
+          {CHAIN.map((t, i) => (
+            <p key={t} className="pop mb-3 w-fit max-w-[24rem] rounded-[1.2rem] rounded-tl-none bg-white px-5 py-3 font-news text-xl leading-snug" style={{ "--d": `${0.2 + i * 0.35}s`, marginLeft: `${i * 1.6}rem` } as CSSProperties}>
+              {t}
+            </p>
+          ))}
+          <div className="slam mt-2 ml-28 w-fit" style={{ "--d": "1.5s" } as CSSProperties}>
+            <Stamp status="UNVERIFIED" className="text-5xl" />
+          </div>
+        </div>
+        <p className="headline text-6xl max-lg:hidden xl:text-7xl">“Katanya sih begitu” bukan sumber.</p>
       </aside>
       <section className="px-6 py-10 sm:px-12 lg:self-center">
         <div className="mx-auto max-w-md">
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+          <h1 className="headline text-5xl">{title}</h1>
           {intro && <p className="mt-2 text-slate">{intro}</p>}
           <div className="mt-7">{children}</div>
           {foot && <p className="mt-6 text-slate">{foot}</p>}

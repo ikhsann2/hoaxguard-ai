@@ -1,42 +1,49 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useApi } from "@/lib/api";
 import { rupiah } from "@/lib/format";
 import type { Plan } from "@/lib/types";
+import { useSeen } from "./motion";
 import { LinkButton, Loading, Notice } from "./ui";
 
-/** Harga dan kuota dibaca dari server, sehingga selalu sama dengan pengaturan admin. */
+/** Harga ditulis di nota warung. Isinya dibaca dari server, jadi selalu sama dengan pengaturan admin. */
 export function Pricing() {
   const { data, error } = useApi<{ plans: Plan[] }>("/subscription/plans");
-  if (error) return <Notice tone="error">Daftar paket belum bisa dimuat. {error.message}</Notice>;
-  if (!data) return <Loading label="Memuat paket" />;
+  const [ref, seen] = useSeen<HTMLDivElement>();
   return (
-    <div className="grid border-y border-line md:grid-cols-3">
-      {data.plans.map((p) => {
-        const main = p.id === "premium";
-        return (
-          <article key={p.id} className={`flex flex-col px-6 py-8 max-md:border-b max-md:border-line md:border-l md:border-line md:first:border-l-0 ${main ? "bg-navy text-white" : ""}`}>
-            <h3 className="text-xl font-semibold">{p.name}</h3>
-            <p className="mt-3 text-4xl font-bold tracking-tight">{rupiah(p.price_idr)}</p>
-            <p className={main ? "text-[#b9c9e2]" : "text-slate"}>
-              {p.price_idr ? `per ${p.duration_days} hari` : p.duration_days ? `selama ${p.duration_days} hari` : "selamanya"}
-            </p>
-            <p className="mt-4">{p.description}</p>
-            <ul className="mt-5 mb-7 space-y-2">
-              {p.features.map((f) => (
-                <li key={f} className="flex gap-2.5">
-                  <Check size={18} strokeWidth={2.6} className={`mt-1 shrink-0 ${main ? "text-cyan" : "text-blue"}`} aria-hidden="true" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-            <LinkButton look={main ? "light" : "outline"} href={p.id === "free" ? "/daftar" : "/app/langganan"} className="mt-auto self-start">
-              {p.id === "free" ? "Buat akun gratis" : p.id === "trial" ? "Mulai uji coba" : "Pilih Premium"}
-            </LinkButton>
-          </article>
-        );
-      })}
+    <div ref={ref}>
+      {error && <Notice tone="error">Daftar paket belum bisa dimuat. {error.message}</Notice>}
+      {!data && !error && <Loading label="Memuat paket" />}
+      <div className="grid items-start gap-x-6 gap-y-8 md:grid-cols-3">
+        {data?.plans.map((p, i) => {
+          const main = p.id === "premium";
+          return (
+            <article
+              key={p.id}
+              className={`torn flex flex-col px-6 pt-7 transition-[translate,rotate,opacity] duration-500 ease-(--ease-slide) hover:-translate-y-2 hover:rotate-0 ${main ? "on-dark bg-ink text-white md:-mt-6" : "bg-blush"} ${["md:rotate-[-1.3deg]", "md:rotate-[0.8deg]", "md:rotate-[-0.5deg]"][i % 3]} ${seen ? "" : "translate-y-10 opacity-0"}`}
+              style={{ transitionDelay: seen ? "0ms" : `${i * 90}ms` }}
+            >
+              <h3 className="text-xl font-bold">{p.name}</h3>
+              <p className="mt-1 min-h-[3.2em]">{p.description}</p>
+              <ul className={`mt-4 border-y-2 border-dashed py-4 ${main ? "border-white/50" : "border-ink/50"}`}>
+                {p.features.map((f) => (
+                  <li key={f} className="py-1">
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="font-bold">Total</span>
+                <span className={`headline text-5xl ${main ? "text-marker" : ""}`}>{rupiah(p.price_idr)}</span>
+              </p>
+              <p className="text-right">{p.price_idr ? `untuk ${p.duration_days} hari` : p.duration_days ? `selama ${p.duration_days} hari` : "selamanya"}</p>
+              <LinkButton look={main ? "light" : "primary"} href={p.id === "free" ? "/daftar" : "/app/langganan"} className="mt-6 mb-7">
+                {p.id === "free" ? "Buat akun gratis" : p.id === "trial" ? "Mulai uji coba" : "Pilih Premium"}
+              </LinkButton>
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -15,7 +15,7 @@ function Form() {
   const { usage, profile } = useSession();
   const raw = useSearchParams().get("mode");
   const mode = raw === "gambar" || raw === "url" ? raw : "teks";
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => (typeof window === "undefined" ? "" : (sessionStorage.getItem("hg_draft") ?? "")));
   const [url, setUrl] = useState("");
   const [caption, setCaption] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -33,6 +33,7 @@ function Form() {
     return () => URL.revokeObjectURL(u);
   }, [file]);
   useEffect(() => setError(""), [mode]);
+  useEffect(() => sessionStorage.removeItem("hg_draft"), []);
 
   function pick(f?: File) {
     if (!f) return;
@@ -66,8 +67,8 @@ function Form() {
 
   if (usage.remaining <= 0)
     return (
-      <div className="border-y border-line py-10">
-        <h2 className="text-2xl font-bold">Kuota analisis kamu sudah habis</h2>
+      <div className="border-y-2 border-ink py-10">
+        <h2 className="headline text-4xl">Kuota analisis kamu sudah habis</h2>
         <p className="mt-2 mb-6 max-w-[60ch]">
           Kamu sudah memakai {usage.used} dari {usage.quota} analisis di paket {usage.plan_name}. {usage.trial_available ? "Kamu masih bisa mencoba Premium selama 7 hari tanpa kartu." : "Pilih Premium untuk melanjutkan."}
         </p>
@@ -77,9 +78,9 @@ function Form() {
 
   return (
     <form onSubmit={send}>
-      <nav aria-label="Jenis verifikasi" className="mb-6 flex border-b border-line">
+      <nav aria-label="Jenis verifikasi" className="mb-7 flex gap-2 border-b-2 border-ink">
         {MODES.map(([k, label]) => (
-          <Link key={k} href={`?mode=${k}`} replace scroll={false} aria-current={mode === k ? "page" : undefined} className={`-mb-px border-b-[3px] px-5 py-3 font-semibold ${mode === k ? "border-blue text-navy" : "border-transparent text-slate hover:text-navy"}`}>
+          <Link key={k} href={`?mode=${k}`} replace scroll={false} aria-current={mode === k ? "page" : undefined} className={`headline rounded-t-md px-6 pt-3 pb-2 text-3xl transition-[background-color,padding] duration-200 ${mode === k ? "bg-ink text-white" : "hover:bg-marker"}`}>
             {label}
           </Link>
         ))}
@@ -101,13 +102,13 @@ function Form() {
             onDragOver={(e: DragEvent) => (e.preventDefault(), setOver(true))}
             onDragLeave={() => setOver(false)}
             onDrop={(e: DragEvent) => (e.preventDefault(), setOver(false), pick(e.dataTransfer.files[0]))}
-            className={`grid min-h-60 place-items-center rounded-md border-2 border-dashed p-6 text-center ${over ? "border-cyan bg-[#e3f6fa]" : "border-[#8a9bb5] bg-ice"}`}
+            className={`grid min-h-60 place-items-center rounded-md border-2 border-dashed p-6 text-center transition-colors duration-200 ${over ? "border-ink bg-marker" : "border-edge bg-tint"}`}
           >
             <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Pilih gambar" onChange={(e) => pick(e.target.files?.[0])} />
             {preview ? (
               <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={preview} alt="Pratinjau gambar yang akan diperiksa" className="mx-auto max-h-80 rounded-sm" />
+                <img src={preview} alt="Pratinjau gambar yang akan diperiksa" className="pop mx-auto max-h-80 rotate-[-1.5deg] border-8 border-white" />
                 <p className="mt-3 [overflow-wrap:anywhere]">{file!.name}</p>
                 <Button type="button" look="quiet" onClick={() => input.current?.click()}>
                   Ganti gambar
@@ -115,7 +116,7 @@ function Form() {
               </div>
             ) : (
               <div>
-                <ImageUp size={34} className="mx-auto mb-3 text-blue" aria-hidden="true" />
+                <ImageUp size={34} className={`mx-auto mb-3 transition-transform duration-300 ${over ? "-translate-y-2 scale-125" : ""}`} aria-hidden="true" />
                 <p className="mb-3">Seret gambar ke sini, atau</p>
                 <Button type="button" look="outline" onClick={() => input.current?.click()}>
                   Pilih gambar
@@ -136,7 +137,7 @@ function Form() {
         </div>
       )}
       <div className="mt-6 flex flex-wrap items-center gap-5">
-        <Button type="submit" busy={busy} disabled={!profile.email_verified} className="px-6">
+        <Button type="submit" busy={busy} disabled={!profile.email_verified} className="min-h-13! px-7 text-lg">
           {busy ? "Mengirim" : "Mulai Verifikasi"}
         </Button>
         <span className="text-slate">{usage.remaining} analisis tersisa</span>
