@@ -3,9 +3,7 @@ setlocal
 cd /d "%~dp0"
 title Pasang HoaxGuard AI
 
-set "PY="
-py -3 -c "import sys; sys.exit(sys.version_info < (3,11))" >nul 2>&1 && set "PY=py -3"
-if not defined PY python -c "import sys; sys.exit(sys.version_info < (3,11))" >nul 2>&1 && set "PY=python"
+call "%~dp0backend\scripts\cari-python.bat"
 if not defined PY (
   echo Python 3.11 atau lebih baru belum ditemukan.
   echo Pasang dari https://www.python.org/downloads/ dan centang "Add Python to PATH".

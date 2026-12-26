@@ -14,7 +14,7 @@ Aplikasi web untuk memeriksa berita dari teks, gambar, dan tautan. HoaxGuard mem
 
 ## Menjalankan di Windows
 
-Butuh [Python 3.11+](https://www.python.org/downloads/) dan [Node.js 20+](https://nodejs.org/).
+Butuh [Python 3.11+](https://www.python.org/downloads/) atau Anaconda, dan [Node.js 20+](https://nodejs.org/).
 
 1. Klik dua kali `start.bat`. Pemasangan pertama berjalan otomatis dan perlu internet.
 2. Browser membuka http://localhost:3100.
