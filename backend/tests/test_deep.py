@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 import respx
 
+from app import settings_store
 from app.ai import deep, llm, reasoning
 from app.ai.deep import Vote
 from app.ai.decision import decide_claim
@@ -100,6 +101,14 @@ def test_download_resumes_and_rejects_changed_files(tiny, monkeypatch):
     assert not (tiny / "y.bin").exists()
 
 
+def test_model_must_be_reliable_when_sure():
+    part = lambda acc, p: {"accuracy": acc, "support_when_sure": {"precision": p}, "contradict_when_sure": {"precision": 1.0}}  # noqa: E731
+    own = {"accuracy": 0.73}
+    assert pasang_model.passed({"own": own, "test_lay": part(0.76, 0.9), "test_expert": part(0.6, 0.9)})
+    assert not pasang_model.passed({"own": own, "test_lay": part(0.76, 0.6), "test_expert": part(0.6, 0.9)})
+    assert not pasang_model.passed({"own": own, "test_lay": part(0.5, 0.9), "test_expert": part(0.6, 0.9)})
+
+
 # ---------- aturan penalaran ----------
 def test_numbers_and_months_are_checked_outside_the_model():
     assert reasoning.numbers("Rp3.000.000 dan 12,50 persen") == {"3000000", "12.5"}
@@ -127,7 +136,8 @@ def test_disagreement_means_silence():
     assert reasoning.combine("NEUTRAL", no)[0] == "NEUTRAL"
     assert reasoning.combine("SUPPORT", reasoning.Opinion())[0] == "SUPPORT"
     assert reasoning.combine(None, yes)[0] == "SUPPORT"
-    assert reasoning.combine(None, reasoning.Opinion("SUPPORT", 0.85, "k"))[0] == "NEUTRAL"
+    assert reasoning.combine(None, reasoning.Opinion("SUPPORT", 0.75, "k"))[0] == "NEUTRAL"
+    assert reasoning.combine(None, reasoning.Opinion("CONTRADICT", 0.75, "k"))[0] == "CONTRADICT"
 
 
 def test_nli_alone_cannot_decide_from_one_strong_source():
@@ -169,6 +179,15 @@ def test_busy_llm_no_longer_stops_the_analysis(make_user, world, fake_nli, monke
     trail = r["context"]["reasoning"][0]
     assert len(trail) == 3 and {t["nli"] for t in trail} == {"CONTRADICT"} and {t["llm"] for t in trail} == {None}
     assert {t["source_id"] for t in trail} == {s["id"] for s in r["sources"]}
+
+
+@respx.mock
+def test_full_gemini_moves_to_backup_model():
+    settings_store.put("GEMINI_API_KEY", "uji")
+    base = "https://generativelanguage.googleapis.com/v1beta/models/"
+    respx.post(f"{base}gemini-3.6-flash:generateContent").respond(503)
+    ok = respx.post(f"{base}{llm.GEMINI_BACKUP}:generateContent").respond(json={"candidates": [{"content": {"parts": [{"text": "{}"}]}}]})
+    assert llm._gemini("s", "p", []) == "{}" and ok.called
 
 
 def test_llm_is_held_back_when_nli_disagrees(make_user, world, fake_nli, monkeypatch):  # noqa: F811

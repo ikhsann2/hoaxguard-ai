@@ -19,12 +19,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import httpx  # noqa: E402
 
 from app.ai import deep  # noqa: E402
-from app.ai.reasoning import STRONG  # noqa: E402
+from app.ai.reasoning import ALONE  # noqa: E402
 from app.ai.text import cosine  # noqa: E402
 from app.config import get_settings  # noqa: E402
 
 INDONLI = "https://raw.githubusercontent.com/ir-nlp-csui/indonli/main/data/indonli/{}.jsonl"
 GOLD = {"e": "SUPPORT", "n": "NEUTRAL", "c": "CONTRADICT"}
+VERSI_UJI = 3  # dinaikkan bila soal atau ambang berubah, supaya ujian diulang
 UJI = Path(__file__).with_name("uji_nalar.json")
 
 
@@ -67,13 +68,17 @@ def fetch(name: str, url: str, size: int, sha: str) -> None:
     part.replace(dest)
 
 
-def score(rows: list[dict]) -> dict:
-    """Akurasi, dan ketepatan saat model sangat yakin (hanya jawaban seperti itu yang boleh berdiri sendiri)."""
+SUARA: dict[str, list] = {}  # skor mentah, disimpan ke suara.json untuk menentukan ambang
+
+
+def score(rows: list[dict], name: str = "") -> dict:
+    """Akurasi, dan ketepatan saat model sangat yakin (di atas ambang ALONE)."""
     votes = deep.nli([(r["premise"], r["hypothesis"]) for r in rows])
     gold = [GOLD[r["label"]] for r in rows]
+    SUARA[name] = [[g, round(v.support, 4), round(v.neutral, 4), round(v.contradict, 4)] for v, g in zip(votes, gold)]
     out = {"n": len(rows), "accuracy": round(sum(v.label == g for v, g in zip(votes, gold)) / len(rows), 3)}
     for label in ("SUPPORT", "CONTRADICT"):
-        sure = [g == label for v, g in zip(votes, gold) if v.label == label and v.score >= STRONG]
+        sure = [g == label for v, g in zip(votes, gold) if v.label == label and v.score >= ALONE[label]]
         out[f"{label.lower()}_when_sure"] = {"n": len(sure), "precision": round(sum(sure) / len(sure), 3) if sure else None}
     return out
 
@@ -85,19 +90,25 @@ def indonli(split: str, n: int) -> list[dict]:
     return random.Random(7).sample([json.loads(x) for x in r.text.splitlines() if x.strip()], n)
 
 
+def passed(res: dict) -> bool:
+    """Lulus bila cukup akurat dan bisa dipercaya saat yakin. IndoNLI diutamakan karena soalnya jauh lebih banyak."""
+    if "test_lay" not in res or "test_expert" not in res:
+        return res["own"]["accuracy"] >= 0.65
+    sure = [res[t][k]["precision"] or 0 for t in ("test_lay", "test_expert") for k in ("support_when_sure", "contradict_when_sure")]
+    return res["test_lay"]["accuracy"] >= 0.65 and res["test_expert"]["accuracy"] >= 0.5 and min(sure) >= 0.8
+
+
 def test_nli() -> dict:
     deep._loaded["nli"] = deep._Encoder("nli", 320)
     start = time.perf_counter()
-    own = score(json.loads(UJI.read_text(encoding="utf-8"))["nli"])
-    res = {"own": own, "ok": own["accuracy"] >= 0.75}
+    res = {"own": score(json.loads(UJI.read_text(encoding="utf-8"))["nli"], "own")}
     for split, n in (("test_lay", 200), ("test_expert", 200)):
         try:
-            res[split] = score(indonli(split, n))
-            res["ok"] = res["ok"] and res[split]["accuracy"] >= 0.5
+            res[split] = score(indonli(split, n), split)
         except httpx.HTTPError:
             print("  Dataset IndoNLI tidak terjangkau, jadi hanya soal bawaan yang dipakai.")
-    total = sum(v["n"] for v in res.values() if isinstance(v, dict))
-    return {**res, "ms_per_pair": round((time.perf_counter() - start) * 1000 / total)}
+    ms = round((time.perf_counter() - start) * 1000 / sum(v["n"] for v in res.values()))
+    return {**res, "ok": passed(res), "ms_per_pair": ms}
 
 
 def test_e5() -> dict:
@@ -115,14 +126,15 @@ def main() -> int:
     if not get_settings().DEEP_LEARNING:
         print("Model deep learning dimatikan lewat DEEP_LEARNING=false.")
         return 0
-    if deep.report() and "--uji" not in sys.argv:
+    if deep.report().get("version") == VERSI_UJI and "--uji" not in sys.argv:
         return 0
     print("Menyiapkan model deep learning (sekitar 490 MB, sekali saja)")
     for name, (url, size, sha) in deep.FILES.items():
         fetch(name, url, size, sha)
     print("Menguji model dengan soal Bahasa Indonesia, sekitar 1 sampai 3 menit...")
-    result = {"nli": test_nli(), "e5": test_e5(), "tested_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    result = {"nli": test_nli(), "e5": test_e5(), "version": VERSI_UJI, "tested_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     (deep.model_dir() / deep.READY).write_text(json.dumps(result, indent=2), encoding="utf-8")
+    (deep.model_dir() / "suara.json").write_text(json.dumps(SUARA), encoding="utf-8")
     for name, r in (("mDeBERTa (penalaran)", result["nli"]), ("E5 (makna kalimat)", result["e5"])):
         print(f"  {name}: {'aktif' if r['ok'] else 'tidak lulus uji, jadi tidak dipakai'}")
     return 0

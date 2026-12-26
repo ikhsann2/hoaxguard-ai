@@ -22,7 +22,7 @@ flowchart LR
 2. **Klaim** (`claims.py`). Berita dipecah menjadi klaim independen. Klaim dari LLM yang tidak berpijak pada teks asli dibuang.
 3. **Riset** (`research.py`). Beberapa variasi kueri dikirim ke semua layanan aktif. Setiap layanan dicatat berhasil, gagal, atau belum aktif.
 4. **Sumber** (`credibility.py`). Halaman dibaca dan dinilai. Sumber dari penerbit yang sama atau dengan teks nyaris sama digabung.
-5. **Bandingkan** (`stance.py`). Potongan artikel paling relevan dipilih dengan pencarian hybrid, lalu dinilai mendukung, membantah, atau netral. Kutipan diperiksa keberadaannya di sumber. Bila NLI lokal aktif dan tidak sepakat dengan LLM, buktinya tidak dihitung.
+5. **Bandingkan** (`stance.py`). Potongan artikel paling relevan dipilih dengan pencarian hybrid, lalu dinilai mendukung, membantah, atau netral. Kutipan diperiksa keberadaannya di sumber. Model NLI lokal (mDeBERTa) menilai terpisah. Bila bertentangan dengan LLM, buktinya tidak dihitung. Lihat [ALGORITMA.md](ALGORITMA.md) bagian 7.
 6. **Putuskan** (`decision.py`). Aturan tetap menghasilkan status akhir.
 
 ## Aturan keputusan

@@ -36,8 +36,12 @@ popd
 
 echo [3/5] Memasang paket website
 pushd frontend
+rem Lewati bila daftar paketnya belum berubah sejak pemasangan terakhir
+fc package-lock.json node_modules\.terpasang-lock >nul 2>&1 && goto paketsiap
 call npm ci --no-fund --no-audit
 if errorlevel 1 (popd & goto gagal)
+copy /y package-lock.json node_modules\.terpasang-lock >nul
+:paketsiap
 
 echo [4/5] Membangun website
 call npm run build

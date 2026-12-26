@@ -66,10 +66,12 @@ flowchart LR
 - **mDeBERTa** dan **E5** adalah model *deep learning* jenis transformer yang sudah dilatih, termasuk dengan Bahasa Indonesia. Keduanya berjalan di komputermu sendiri, tanpa GPU dan tanpa biaya.
 - Angka dan bulan dicek terpisah, karena model bahasa sering melewatkan beda "2 juta" dan "3 juta".
 - Kalimat seperti "beredar kabar bahwa..." tidak dianggap sebagai dukungan.
-- Bila Gemini sedang sibuk, mDeBERTa tetap bisa menilai, dengan syarat bukti yang lebih ketat.
+- Bila Gemini penuh, model Gemini cadangan dicoba. Bila tetap gagal, mDeBERTa tetap bisa menilai, dengan syarat bukti yang lebih ketat.
 - Laporan memperlihatkan **jejak penalaran**: suara tiap model untuk tiap sumber.
 
-Ini membantu menahan jawaban yang keliru, tetapi tidak membuatnya selalu benar.
+Hasil ukur mDeBERTa pada 400 soal uji [IndoNLI](https://arxiv.org/abs/2110.14566): akurasi 76% untuk soal umum dan 60% untuk soal sulit. Saat yakin, pernyataan "membantah" tepat 42 dari 42 kali dan "mendukung" 40 dari 44 kali. Itu kemampuan membandingkan dua kalimat, bukan akurasi HoaxGuard menilai berita.
+
+Cara ini membantu menahan jawaban yang keliru, tetapi tidak membuatnya selalu benar.
 
 ## Algoritma yang dipakai
 
@@ -163,7 +165,7 @@ Panduan lain: [cara mendapat API key](docs/API_KEYS.md), [arsitektur](docs/ARSIT
 
 Proyek ini masih dikembangkan, dan kami ingin jujur soal batasnya.
 
-- **Akurasinya belum diukur.** Kami belum mengklaim angka apa pun sampai ada pengujian independen.
+- **Akurasi menilai beritanya belum diukur.** Kami belum mengklaim angka apa pun sampai ada pengujian independen.
 - Pengujian otomatis memakai jaringan tiruan. Yang diuji logikanya, bukan ketepatannya pada berita nyata.
 - TikTok dan Meta belum tersambung karena aksesnya perlu izin khusus.
 - Hasilnya bisa keliru. Selalu buka sumbernya sebelum membagikan.

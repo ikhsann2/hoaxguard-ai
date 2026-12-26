@@ -70,13 +70,24 @@ Dua sumber digabung bila domainnya sama, atau bila teksnya panjang dan cosine-ny
 | --- | --- | --- |
 | Mendukung atau membantah | Sama | Dihitung |
 | Mendukung atau membantah | Netral | Dihitung, karena kutipannya sudah dicek |
-| Mendukung atau membantah | Berlawanan (peluang minimal 0,80) | Tidak dihitung |
+| Mendukung atau membantah | Berlawanan (0,70 untuk mendukung, 0,50 untuk membantah) | Tidak dihitung |
 | Netral | Apa pun | Tidak dihitung |
-| Tidak menjawab | Peluang minimal 0,90 | Dihitung dengan bobot × 0,9, dan tidak pernah cukup sendirian |
+| Tidak menjawab | 0,80 untuk mendukung, 0,70 untuk membantah | Dihitung dengan bobot × 0,9, dan tidak pernah cukup sendirian |
 
-**Klaim yang sama dengan kalimat berbeda.** Klaim pengguna dan klaim yang pernah diperiksa dianggap sama bila NLI menyatakan keduanya saling mendukung dari dua arah, masing-masing minimal 0,80, dan tahunnya tidak berbeda. Satu arah saja tidak cukup, karena klaim umum bukan klaim yang sama.
+**Klaim yang sama dengan kalimat berbeda.** Klaim pengguna dan klaim yang pernah diperiksa dianggap sama bila NLI menyatakan keduanya saling mendukung dari dua arah, masing-masing minimal 0,70, dan tahunnya tidak berbeda. Satu arah saja tidak cukup, karena klaim umum bukan klaim yang sama.
 
-**Uji diri.** Setelah diunduh, sidik jari SHA-256 berkas dicocokkan. Model lalu diuji dengan 30 soal bawaan dan 400 contoh IndoNLI. Model hanya diaktifkan bila lulus. Hasilnya tampil di Admin > Layanan. Angka itu mengukur kemampuan membandingkan dua kalimat, bukan ketepatan menilai berita.
+**Dari mana ambangnya?** Model int8 ini jarang memberi peluang di atas 0,9, sehingga ambang tebakan tidak cocok. Ambang dipilih dari 400 contoh validasi IndoNLI, lalu dicek di 400 contoh uji yang tidak dipakai saat memilih:
+
+| | Hasil di data uji |
+| --- | --- |
+| Akurasi, soal umum (*test lay*, n=200) | 76% |
+| Akurasi, soal sulit (*test expert*, n=200) | 60% |
+| Ketepatan saat menyatakan "mendukung" di atas 0,80 | 91% (40 dari 44) |
+| Ketepatan saat menyatakan "membantah" di atas 0,70 | 100% (42 dari 42) |
+
+Angka ini mengukur kemampuan membandingkan **dua kalimat**, bukan ketepatan HoaxGuard menilai berita. Pada artikel asli hasilnya bisa lebih rendah, karena yang dibaca banyak kalimat sekaligus. Karena itu NLI yang menilai sendirian tetap butuh minimal dua sumber independen.
+
+**Uji diri.** Setelah diunduh, sidik jari SHA-256 berkas dicocokkan, lalu model diuji ulang di komputer pengguna. Model hanya diaktifkan bila lulus, dan hasilnya tampil di Admin > Layanan.
 
 Model dan data: [mDeBERTa-v3 multilingual NLI](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7), [multilingual-E5](https://huggingface.co/intfloat/multilingual-e5-small), [IndoNLI](https://arxiv.org/abs/2110.14566).
 

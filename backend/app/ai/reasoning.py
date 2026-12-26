@@ -15,9 +15,11 @@ from dataclasses import dataclass
 from . import deep
 from .text import DEBUNK_RE, coverage, tokens, windows, years
 
-STRONG = 0.90   # batas saat NLI menilai sendirian
-OPPOSE = 0.80   # batas saat NLI boleh menahan suara LLM
-SAME = 0.80     # batas dua klaim dianggap sama (diuji dua arah)
+# Ambang dipilih dari 400 contoh validasi IndoNLI, lalu dicek di 400 contoh uji yang terpisah.
+# Model ini jauh lebih tepat saat membantah daripada saat mendukung, jadi ambangnya dibedakan.
+SPEAK = {"SUPPORT": 0.70, "CONTRADICT": 0.50}   # batas bersuara, termasuk menahan suara LLM
+ALONE = {"SUPPORT": 0.80, "CONTRADICT": 0.70}   # batas saat NLI menilai sendirian
+SAME = 0.70     # batas dua klaim dianggap sama (diuji dua arah)
 ALONE_WEIGHT = 0.9
 
 # Artikel cek fakta sering mengutip hoaksnya dulu. Kalimat seperti ini bukan pernyataan sumber.
@@ -79,11 +81,11 @@ def _opinion(claim: str, text: str, votes: list) -> Opinion:
     con = max((v for v in votes if coverage(claim, v[0]) >= 0.4), key=lambda v: v[1].contradict, default=None)
     s = sup[1].support if sup else 0.0
     c = con[1].contradict if con else 0.0
-    if max(s, c) < OPPOSE:
+    if s < SPEAK["SUPPORT"] and c < SPEAK["CONTRADICT"]:
         return Opinion(score=round(max(s, c), 3), note="Tidak ada kalimat yang jelas menjawab klaim ini.")
-    if min(s, c) >= OPPOSE:
+    if s >= SPEAK["SUPPORT"] and c >= SPEAK["CONTRADICT"]:
         return Opinion(score=round(max(s, c), 3), note="Isi sumber memuat dua arah yang berbeda.")
-    if s > c:
+    if s >= SPEAK["SUPPORT"]:
         miss = details_missing(claim, text)
         if miss:
             return Opinion(score=round(s, 3), note=f"Isinya mirip, tetapi {miss}.")
@@ -115,7 +117,7 @@ def combine(llm_stance: str | None, op: Opinion | None) -> tuple[str, str]:
     if op is None:
         return llm_stance or "NEUTRAL", ""
     if llm_stance is None:
-        if op.label != "NEUTRAL" and op.score >= STRONG:
+        if op.label != "NEUTRAL" and op.score >= ALONE[op.label]:
             return op.label, "Dinilai oleh model NLI saja karena model utama tidak menjawab."
         return "NEUTRAL", op.note or "Model NLI kurang yakin, jadi tidak dihitung."
     if llm_stance == "NEUTRAL":

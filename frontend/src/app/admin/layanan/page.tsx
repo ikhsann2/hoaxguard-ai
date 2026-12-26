@@ -5,7 +5,8 @@ import { Button, Loading, Notice, PageHead } from "@/components/ui";
 import { api, ApiError, useApi } from "@/lib/api";
 
 type Setting = { key: string; label: string; secret: boolean; filled: boolean; value: string };
-type Score = { n: number; accuracy: number };
+type Sure = { n: number; precision: number | null };
+type Score = { n: number; accuracy: number; support_when_sure?: Sure; contradict_when_sure?: Sure };
 type Deep = {
   enabled: boolean; installed: boolean; tested_at: string | null;
   nli: { active: boolean; ok?: boolean; own?: Score; test_lay?: Score; test_expert?: Score; ms_per_pair?: number };
@@ -61,6 +62,11 @@ function DeepLearning() {
   const { data: d } = useApi<Deep>("/admin/deep-learning");
   if (!d) return null;
   const pct = (s?: Score) => (s ? `${Math.round(s.accuracy * 100)}% dari ${s.n} soal` : "belum diuji");
+  const sure = (k: "support_when_sure" | "contradict_when_sure") => {
+    const parts = [d.nli.test_lay?.[k], d.nli.test_expert?.[k]].filter((x): x is Sure => !!x?.n);
+    const n = parts.reduce((a, x) => a + x.n, 0);
+    return n ? `tepat ${parts.reduce((a, x) => a + Math.round((x.precision ?? 0) * x.n), 0)} dari ${n}` : "belum diuji";
+  };
   const state = (active: boolean, ok?: boolean) => (active ? "Aktif" : ok === false ? "Tidak lulus uji, jadi tidak dipakai" : "Belum aktif");
   return (
     <section className="mb-12">
@@ -77,7 +83,8 @@ function DeepLearning() {
             <dd>
               IndoNLI soal umum: {pct(d.nli.test_lay)}<br />
               IndoNLI soal sulit: {pct(d.nli.test_expert)}<br />
-              Soal bawaan HoaxGuard: {pct(d.nli.own)}
+              Saat yakin membantah: {sure("contradict_when_sure")}<br />
+              Saat yakin mendukung: {sure("support_when_sure")}
             </dd>
           </div>
           <div className="grid gap-x-6 py-4 lg:grid-cols-[1fr_1.4fr]">

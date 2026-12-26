@@ -19,8 +19,8 @@ Isi lewat **Admin > Layanan dan API key**, atau di berkas `.env`. Nilai dari hal
 | Google Fact Check | https://console.cloud.google.com, aktifkan Fact Check Tools API, buat API key | `GOOGLE_FACTCHECK_API_KEY` |
 | Google Vision | https://console.cloud.google.com, aktifkan Cloud Vision API dan penagihan, buat API key | `GOOGLE_VISION_API_KEY` |
 | YouTube | https://console.cloud.google.com, aktifkan YouTube Data API v3, buat API key | `YOUTUBE_API_KEY` |
-| X | https://developer.x.com | `X_BEARER_TOKEN` |
-| Reddit | https://www.reddit.com/prefs/apps | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` |
+| X | https://developer.x.com, berbayar per postingan yang dibaca | `X_BEARER_TOKEN` |
+| Reddit | Pendaftaran akses publik ditutup sejak 31 Oktober 2026 | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` |
 | Midtrans | https://dashboard.midtrans.com, mulai dari Sandbox | `MIDTRANS_SERVER_KEY` |
 | Xendit | https://dashboard.xendit.co | `XENDIT_SECRET_KEY`, `XENDIT_CALLBACK_TOKEN` |
 
