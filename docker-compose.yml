@@ -1,0 +1,59 @@
+# Tumpukan lengkap: PostgreSQL + pgvector, Redis, API, worker, website.
+# Isi POSTGRES_PASSWORD di .env, lalu: docker compose up --build
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql://hoaxguard:${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}@db:5432/hoaxguard
+    REDIS_URL: redis://redis:6379/0
+    DATA_DIR: /srv/backend/data
+    FORWARDED_ALLOW_IPS: "*" # API tidak dibuka ke luar, hanya website yang bisa mengaksesnya
+  volumes: [uploads:/srv/backend/data]
+  restart: unless-stopped
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./docs/init-db.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U postgres -d hoaxguard -c 'select 1'"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  backend:
+    <<: *backend
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      retries: 12
+  worker:
+    <<: *backend
+    command: celery -A app.worker worker -Q priority,default --concurrency 4
+    depends_on:
+      backend: { condition: service_healthy }
+  beat:
+    <<: *backend
+    command: celery -A app.worker beat -s /tmp/beat
+    depends_on:
+      backend: { condition: service_healthy }
+  web:
+    build: ./frontend
+    ports: ["3100:3000"]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pg:
+  uploads:

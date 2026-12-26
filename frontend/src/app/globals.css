@@ -1,0 +1,113 @@
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/newsreader";
+@import "tailwindcss";
+
+/*
+  Dua suara: Schibsted Grotesk untuk HoaxGuard, Newsreader untuk teks yang sedang diperiksa.
+  Pembaca selalu tahu mana kata kami dan mana kata berita.
+*/
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-news: "Newsreader Variable", Georgia, serif;
+
+  --color-navy: #0b1f3f;
+  --color-deep: #143566;
+  --color-blue: #1d5bbf;
+  --color-ice: #eaf1fb;
+  --color-line: #cfdbec;
+  --color-slate: #51617a;
+  --color-cyan: #19b3cf;
+
+  --color-ok: #0f7b5f;
+  --color-bad: #b3261e;
+  --color-warn: #a65300;
+  --color-mixed: #6b4ba3;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-navy antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  summary {
+    outline-offset: 3px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cyan);
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: #bfe9f2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-md border border-[#8a9bb5] bg-white px-3 py-2.5 text-navy placeholder:text-[#66758d];
+  }
+  .field:focus {
+    @apply border-blue;
+  }
+  .wrap {
+    @apply mx-auto w-full max-w-[1160px] px-5 sm:px-8;
+  }
+  .prose-doc h2 {
+    @apply mt-9 mb-2 text-xl font-semibold;
+  }
+  .prose-doc p,
+  .prose-doc li {
+    @apply max-w-[70ch] text-[#2b3d5a];
+  }
+  .prose-doc ul {
+    @apply list-disc space-y-1 pl-5;
+  }
+}
+
+/* Penanda pada teks berita: garis bawah tebal seperti stabilo editor */
+.mark {
+  background: linear-gradient(transparent 62%, #a9e3ee 62%, #a9e3ee 92%, transparent 92%);
+  @apply px-0.5 text-left;
+}
+.mark[aria-pressed="true"] {
+  background: #a9e3ee;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(350%);
+  }
+}
+.sweep {
+  animation: sweep 1.6s ease-in-out infinite;
+}
