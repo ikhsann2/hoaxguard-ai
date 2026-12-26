@@ -26,6 +26,19 @@ Isi lewat **Admin > Layanan dan API key**, atau di berkas `.env`. Nilai dari hal
 
 Batasi setiap key Google hanya untuk API yang dipakai.
 
+## Yang bisa dipakai gratis
+
+Dicek pada 26 Desember 2026. Ketentuan bisa berubah.
+
+| Layanan | Jatah gratis | Kartu kredit |
+| --- | --- | --- |
+| Gemini (model Flash) | Ada, dengan batas permintaan | Tidak perlu |
+| Tavily | 1.000 kredit setiap bulan | Tidak perlu |
+| Serper | 2.500 pencarian, satu kali | Tidak perlu |
+| Brave | Kredit $5 setiap bulan | Perlu |
+
+Cukup isi salah satu dari Tavily, Serper, atau Brave.
+
 ## Tanpa key
 
 GDELT, Wikipedia, dan TurnBackHoax langsung aktif. TurnBackHoax dibaca dari halaman pencarian publiknya, bukan API resmi, jadi bisa berhenti bila situsnya berubah. Untuk pemakaian komersial, hubungi MAFINDO lebih dulu. Layanan ini bisa dimatikan dari halaman admin.

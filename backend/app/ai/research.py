@@ -19,6 +19,7 @@ import httpx
 from .. import settings_store as store
 from .fetcher import UA, FetchError, parse_date, safe_get
 from .http import tracked
+from .text import keywords
 
 
 @dataclass
@@ -230,6 +231,11 @@ def reddit(q: str) -> list[Hit]:
     ]
 
 
+def strict_queries(queries: list[str], words: int, limit: int) -> list[str]:
+    """Ringkas kueri untuk layanan yang mewajibkan semua kata muncul sekaligus."""
+    return list(dict.fromkeys(q for q in (" ".join(keywords(q, words)) for q in queries) if q))[:limit]
+
+
 @dataclass
 class Provider:
     name: str
@@ -271,7 +277,11 @@ def search(group: str, queries: list[str]) -> SearchReport:
     def run(p: Provider):
         if not p.ready():
             return p, "inactive", []
-        qs = queries[:2] if p.name == "gdelt" else queries
+        qs = queries
+        if p.name == "gdelt":
+            qs = strict_queries(queries, 3, 2)
+        elif p.name == "wikipedia":
+            qs = strict_queries(queries, 4, 3)
         got, ok = [], False
         for q in qs:
             try:

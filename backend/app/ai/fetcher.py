@@ -15,7 +15,8 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 import httpx
 from bs4 import BeautifulSoup
 
-UA = "HoaxGuardBot/1.0 (fact-checking research)"
+# Wikimedia menolak (HTTP 403) bot yang tidak mencantumkan alamat kontak
+UA = "HoaxGuardBot/1.1 (+https://github.com/ikhsann2/hoaxguard-ai)"
 MAX_BYTES = 3_000_000
 
 

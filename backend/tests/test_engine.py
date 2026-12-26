@@ -287,6 +287,18 @@ def test_search_reports_failed_and_inactive_providers():
     assert {c["name"]: c["state"] for c in rep.checks} == {"serper": "inactive", "brave": "inactive", "tavily": "inactive", "gdelt": "failed", "wikipedia": "ok"}
 
 
+def test_strict_queries_are_short_and_keep_names():
+    q = research.strict_queries(["Pemerintah Kota Makassar meliburkan seluruh sekolah pada 12 Januari 2026 karena banjir besar", "sekolah makassar libur"], 3, 2)
+    assert len(q) == 2 and all(len(x.split()) <= 3 for x in q) and "makassar" in q[0]
+
+
+@respx.mock
+def test_bot_identifies_itself_with_contact():
+    route = respx.get(url__startswith="https://id.wikipedia.org").respond(json={"query": {"search": []}})
+    research.wikipedia("banjir")
+    assert "https://github.com/" in route.calls[0].request.headers["user-agent"]
+
+
 def test_review_feeds_metrics(make_user, world):
     c = make_user()
     r = run(c, "Mulai besok seluruh warga Kendari mendapat listrik gratis selama setahun penuh.")
