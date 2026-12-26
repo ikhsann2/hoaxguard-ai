@@ -31,7 +31,8 @@ def _side(items: list[Judgement], tiers: dict[int, str], clusters: dict[int, int
         if j.stance == stance:
             c = clusters[j.index]
             best[c] = max(best.get(c, 0), j.weight)
-            strong = strong or tiers[j.index] in STRONG_TIERS and j.weight >= 0.65
+            # Penilaian NLI tanpa LLM tidak pernah cukup kuat untuk memutuskan sendirian.
+            strong = strong or tiers[j.index] in STRONG_TIERS and j.weight >= 0.65 and j.method != "nli"
     return sum(best.values()), len(best), strong
 
 

@@ -3,7 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { CLAIM, date, dateTime, IMAGE_VERDICT, ISSUE, KIND, LEVEL, safeUrl, STATUS, STRENGTH } from "@/lib/format";
-import type { Claim, Report, Source } from "@/lib/types";
+import type { Claim, Report, Source, Trail } from "@/lib/types";
 import { WhenSeen } from "./motion";
 import { Stamp } from "./ui";
 
@@ -41,7 +41,47 @@ function SourceLink({ s, children }: { s: { url: string; title: string }; childr
   );
 }
 
-function ClaimBlock({ c, sources }: { c: Claim; sources: Map<string, Source> }) {
+const VOTE = { SUPPORT: ["Mendukung", "text-ok"], CONTRADICT: ["Membantah", "text-bad"], NEUTRAL: ["Tidak menjawab", "text-slate"] } as const;
+
+function Vote({ v }: { v: keyof typeof VOTE | null | undefined }) {
+  return v ? <span className={`font-semibold ${VOTE[v][1]}`}>{VOTE[v][0]}</span> : <span className="text-slate">Tidak ikut</span>;
+}
+
+/** Memperlihatkan suara tiap model per sumber, sebelum digabung menjadi satu kesimpulan. */
+function TrailTable({ trail, sources }: { trail: Trail[]; sources: Map<string, Source> }) {
+  return (
+    <details className="mt-4">
+      <summary className="font-semibold text-pen">Lihat jejak penalaran ({trail.length} sumber)</summary>
+      <p className="mt-2 max-w-[70ch] text-[0.95rem] text-soft">
+        Setiap sumber dinilai terpisah oleh model bahasa (Gemini atau Claude) dan model penalaran mDeBERTa. Bila keduanya bertentangan, sumbernya tidak dihitung.
+      </p>
+      <ul className="mt-3 divide-y divide-line border-y border-line">
+        {trail.map((t) => {
+          const s = sources.get(t.source_id);
+          return (
+            <li key={t.source_id} className="py-3 text-[0.95rem]">
+              <p className="[overflow-wrap:anywhere]">{s?.publisher}: {s?.title}</p>
+              <dl className="mt-1 flex flex-wrap gap-x-6 gap-y-1">
+                {t.factcheck ? (
+                  <div className="flex gap-1.5"><dt className="text-slate">Pemeriksa fakta</dt><dd><Vote v={t.factcheck} /></dd></div>
+                ) : (
+                  <>
+                    <div className="flex gap-1.5"><dt className="text-slate">Model bahasa</dt><dd><Vote v={t.llm} /></dd></div>
+                    <div className="flex gap-1.5"><dt className="text-slate">mDeBERTa</dt><dd><Vote v={t.nli} /></dd></div>
+                  </>
+                )}
+                <div className="flex gap-1.5"><dt className="text-slate">Dihitung sebagai</dt><dd><Vote v={t.final} /></dd></div>
+              </dl>
+              {t.note && <p className="mt-1 text-sm text-slate">{t.note}</p>}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
+function ClaimBlock({ c, sources, trail }: { c: Claim; sources: Map<string, Source>; trail?: Trail[] }) {
   const decisive = c.evidence.filter((e) => e.stance !== "NEUTRAL");
   const neutral = c.evidence.length - decisive.length;
   return (
@@ -74,6 +114,7 @@ function ClaimBlock({ c, sources }: { c: Claim; sources: Map<string, Source> }) 
         </ul>
       )}
       {neutral > 0 && <p className="mt-2 text-sm text-slate">{neutral} sumber lain membahas topik terkait tanpa mendukung atau membantah.</p>}
+      {!!trail?.length && <TrailTable trail={trail} sources={sources} />}
     </li>
   );
 }
@@ -134,7 +175,7 @@ export function ReportView({ r, actions }: { r: Report; actions?: ReactNode }) {
       <Section title="Klaim yang diperiksa">
         <ol className="space-y-10">
           {r.claims.map((c, i) => (
-            <ClaimBlock key={i} c={c} sources={sources} />
+            <ClaimBlock key={i} c={c} sources={sources} trail={ctx.reasoning?.[i]} />
           ))}
         </ol>
       </Section>

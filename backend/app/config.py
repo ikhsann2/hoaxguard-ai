@@ -33,10 +33,8 @@ class Settings(BaseSettings):
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
 
-    # Model ML lokal, opsional (requirements-ml.txt)
-    LOCAL_ML: bool = False
-    EMBEDDING_MODEL: str = "intfloat/multilingual-e5-small"
-    NLI_MODEL: str = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
+    # Model deep learning lokal. Dipakai bila berkasnya sudah dipasang (scripts/pasang_model.py)
+    DEEP_LEARNING: bool = True
 
     @property
     def is_production(self) -> bool:

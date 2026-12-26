@@ -17,7 +17,7 @@ Tanpa key, setiap kalimat diberi nilai. Kalimat di awal berita, yang memuat angk
 
 Setiap kata dan potongan 4 hurufnya di-hash dengan BLAKE2b ke salah satu dari 384 posisi, dengan tanda plus atau minus, lalu dinormalkan. Teknik ini disebut *feature hashing*. Hasilnya menangkap kemiripan tulisan, bukan makna.
 
-Bila `LOCAL_ML=true`, vektor diganti dengan embedding `multilingual-e5-small` yang lebih memahami makna.
+Bila model deep learning terpasang, pencarian kalimat memakai embedding `multilingual-e5-small` (rata-rata token, 384 dimensi) yang memahami makna. Nilai cosine E5 menumpuk di 0,7 sampai 1, jadi direntangkan dulu ke 0 sampai 1. Deteksi berita salinan tetap memakai feature hashing, karena yang dicari kemiripan tulisan.
 
 Kemiripan dua vektor yang sudah dinormalkan:
 
@@ -50,11 +50,35 @@ A adalah kata klaim dan B kata judul. Nilainya menjadi nol bila keduanya menyebu
 
 Dua sumber digabung bila domainnya sama, atau bila teksnya panjang dan cosine-nya di atas 0,93. Dalam satu kelompok, hanya bobot tertinggi yang dihitung.
 
-## 7. Membandingkan klaim dengan bukti (`ai/stance.py`)
+## 7. Menalar bukti (`ai/stance.py`, `ai/reasoning.py`, `ai/deep.py`)
 
-Model menilai setiap sumber sebagai mendukung, membantah, atau netral, dan wajib menyertakan kutipan. Kutipan dicari di teks sumber. Bila tidak ketemu, penilaiannya diubah menjadi netral.
+**Suara pertama, LLM (Gemini atau Claude).** Untuk setiap sumber, model diminta menyalin kutipan, menjelaskan cocok atau bedanya, baru menentukan sikap. Kutipan dicari di teks sumber. Bila tidak ketemu, penilaiannya diubah menjadi netral.
 
-Bila NLI lokal (mDeBERTa) aktif dan berlawanan dengan model utama, bukti itu juga dianggap netral.
+**Suara kedua, NLI (mDeBERTa-v3).** *Natural language inference* menjawab satu pertanyaan: bila kalimat A benar, apakah kalimat B ikut benar, justru salah, atau tidak bisa dipastikan? Artikel dipecah menjadi kalimat dan pasangan kalimat, lalu maksimal 9 yang terdekat dengan klaim dibaca bersama klaimnya. Keluarannya tiga peluang lewat softmax. Yang diambil adalah nilai tertinggi untuk "mendukung" dan "membantah".
+
+**Pagar sebelum suara NLI diterima:**
+
+- Angka dan bulan di klaim harus ada di sumber. Bila tidak, dukungan dibatalkan.
+- Kalimat berisi "beredar", "unggahan", "narasi", dan sejenisnya tidak dihitung sebagai dukungan.
+- Artikel cek fakta yang mengulang isi hoaks tidak dihitung sebagai dukungan.
+- Kalimat bantahan harus memuat minimal 40% kata penting klaim.
+- Bila satu sumber memuat dua arah sekaligus, NLI tidak bersuara.
+
+**Penggabungan:**
+
+| LLM | NLI | Hasil |
+| --- | --- | --- |
+| Mendukung atau membantah | Sama | Dihitung |
+| Mendukung atau membantah | Netral | Dihitung, karena kutipannya sudah dicek |
+| Mendukung atau membantah | Berlawanan (peluang minimal 0,80) | Tidak dihitung |
+| Netral | Apa pun | Tidak dihitung |
+| Tidak menjawab | Peluang minimal 0,90 | Dihitung dengan bobot × 0,9, dan tidak pernah cukup sendirian |
+
+**Klaim yang sama dengan kalimat berbeda.** Klaim pengguna dan klaim yang pernah diperiksa dianggap sama bila NLI menyatakan keduanya saling mendukung dari dua arah, masing-masing minimal 0,80, dan tahunnya tidak berbeda. Satu arah saja tidak cukup, karena klaim umum bukan klaim yang sama.
+
+**Uji diri.** Setelah diunduh, sidik jari SHA-256 berkas dicocokkan. Model lalu diuji dengan 30 soal bawaan dan 400 contoh IndoNLI. Model hanya diaktifkan bila lulus. Hasilnya tampil di Admin > Layanan. Angka itu mengukur kemampuan membandingkan dua kalimat, bukan ketepatan menilai berita.
+
+Model dan data: [mDeBERTa-v3 multilingual NLI](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7), [multilingual-E5](https://huggingface.co/intfloat/multilingual-e5-small), [IndoNLI](https://arxiv.org/abs/2110.14566).
 
 ## 8. Mesin keputusan (`ai/decision.py`)
 

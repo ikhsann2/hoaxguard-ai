@@ -11,6 +11,10 @@ export type Source = {
 export type Evidence = { source_id: string; stance: "SUPPORT" | "CONTRADICT" | "NEUTRAL"; quote: string; explanation: string; method: string };
 export type Claim = { claim: string; central: boolean; status: ClaimStatus; explanation: string; evidence: Evidence[] };
 
+type Vote = Evidence["stance"] | null;
+/** Suara tiap model untuk satu sumber. */
+export type Trail = { source_id: string; final: Evidence["stance"]; llm?: Vote; nli?: Vote; factcheck?: Vote; note?: string };
+
 export type Report = {
   id: string; kind: "text" | "image" | "url"; title: string; submitted_text: string; submitted_url: string;
   state: "queued" | "running" | "done" | "failed"; steps: Step[]; error: string; created_at: string; finished_at: string | null;
@@ -27,6 +31,7 @@ export type Report = {
     social?: { platform: string; title: string; url: string; account: string; published_at: string | null }[];
     article?: { publisher: string; author: string; tier: string; published_at: string | null };
     methods?: { claims: string; comparison: string[]; embedding: string };
+    reasoning?: Trail[][];
   };
   limitations: string[]; recommendation: string; share_token: string | null;
 };

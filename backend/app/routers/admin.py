@@ -8,6 +8,7 @@ from sqlalchemy import Integer, cast, func, select
 from sqlalchemy.orm import Session
 
 from .. import settings_store
+from ..ai import deep
 from ..ai.research import PROVIDERS
 from ..evaluation import metrics
 from ..models import (
@@ -159,6 +160,11 @@ class SettingIn(BaseModel):
 @router.get("/settings")
 def get_settings_list():
     return settings_store.describe()
+
+
+@router.get("/deep-learning")
+def deep_learning():
+    return deep.status()
 
 
 @router.put("/settings")

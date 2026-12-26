@@ -17,6 +17,8 @@ pushd backend
 ".venv\Scripts\python.exe" -m alembic upgrade head
 if errorlevel 1 (popd & pause & exit /b 1)
 popd
+rem Lanjutkan pemasangan model bila sebelumnya terputus. Langsung lewat bila sudah siap
+if not exist "backend\data\models\siap.json" "backend\.venv\Scripts\python.exe" "backend\scripts\pasang_model.py"
 
 curl -s -f -o nul http://localhost:3100/api/health && goto siap
 start "HoaxGuard backend" /min /d "%~dp0backend" cmd /c ".venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8100 --no-access-log > data\backend.log 2>&1"

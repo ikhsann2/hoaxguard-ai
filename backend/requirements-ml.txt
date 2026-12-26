@@ -1,9 +1,5 @@
-# Opsional dan besar (beberapa GB). Mengaktifkan embedding semantik, NLI lokal,
-# OCR lokal, dan pelatihan classifier. Tanpa berkas ini aplikasi tetap berjalan.
+# Opsional: melatih classifier dari hasil tinjauan manusia (ml/train.py) dan OCR lokal.
 -r requirements.txt
-sentence-transformers>=3
-transformers>=4.44
-torch>=2.3
 scikit-learn>=1.5
 xgboost>=2.1
 lightgbm>=4.5

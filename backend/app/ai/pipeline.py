@@ -14,19 +14,19 @@ from ..config import get_settings
 from ..db import service_session
 from ..models import Analysis, Claim, Evidence, ImageAnalysis, Source, SubmittedNews, now
 from . import claims as claims_mod
-from . import credibility, images, llm, research
+from . import credibility, deep, images, llm, research
 from .decision import ClaimVerdict, decide, decide_claim
 from .fetcher import Article, FetchError, fetch_article
 from .research import Hit
 from .stance import Candidate, judge
-from .text import coverage, embed, entities, semantic_embeddings, topic_match
+from .text import coverage, embed, entities, hash_embed, topic_match
 
 log = logging.getLogger("hoaxguard.pipeline")
 
 STEPS = [
     ("read", "Membaca berita"), ("claims", "Mengekstrak klaim"), ("search", "Mencari referensi di web"),
     ("factcheck", "Memeriksa arsip pemeriksa fakta"), ("sources", "Membaca dan menilai sumber"),
-    ("social", "Melihat peredaran di media sosial"), ("compare", "Membandingkan bukti"), ("decide", "Menyusun hasil"),
+    ("social", "Melihat peredaran di media sosial"), ("compare", "Menalar dan membandingkan bukti"), ("decide", "Menyusun hasil"),
 ]
 
 
@@ -172,7 +172,8 @@ def run(analysis_id: str) -> None:
     opened = sum(bool(x.text) for x in arts)
     bodies = [x.text or h.snippet or h.title for x, h in zip(arts, picked)]
     vecs = embed([f"{h.title}. {b[:1500]}" for h, b in zip(picked, bodies)])
-    clusters = credibility.cluster([(credibility.domain_of(h.url), b, v) for h, b, v in zip(picked, bodies, vecs)])
+    # Berita salinan dikenali dari kemiripan tulisan, bukan makna. Dua liputan berbeda tentang hal yang sama tetap dua sumber.
+    clusters = credibility.cluster([(credibility.domain_of(h.url), b, hash_embed(f"{h.title}. {b[:1500]}")) for h, b in zip(picked, bodies)])
     cands, rows = [], []
     for i, (h, x, body, vec, cl) in enumerate(zip(picked, arts, bodies, vecs, clusters)):
         h.published_at = h.published_at or x.published_at
@@ -205,7 +206,8 @@ def run(analysis_id: str) -> None:
     cl_map = {c.index: c.cluster for c in cands}
     verdicts: list[ClaimVerdict] = [decide_claim(j.items, tiers, cl_map) for j in judged]
     decisive = sum(i.stance != "NEUTRAL" for j in judged for i in j.items)
-    p.set("compare", "done", f"{decisive} bukti yang mendukung atau membantah")
+    models = [n for n, on in (("Gemini atau Claude", bool(llm.providers())), ("mDeBERTa", deep.nli_ready())) if on]
+    p.set("compare", "done", f"{decisive} bukti yang mendukung atau membantah" + (f", dinilai oleh {' dan '.join(models)}" if models else ""))
 
     # 8. putuskan
     p.set("decide", "running")
@@ -214,7 +216,7 @@ def run(analysis_id: str) -> None:
     if img:
         img_v, img_why = images.verdict(img, text, news.created_at, main_v.status == "SUPPORTED")
     checks = web.checks + fc.checks + soc.checks + (img.checks if img else [])
-    comparator = "llm" if llm.providers() else "nli" if get_settings().LOCAL_ML else "none"
+    comparator = "llm" if llm.providers() else "nli" if deep.nli_ready() else "none"
     ok = sum(c["state"] == "ok" for c in checks)
     completeness = round(0.6 * ok / len(checks) + 0.2 * min(opened / 5, 1) + 0.2 * (comparator != "none"), 2)
     d = decide([(c.central, v) for c, v in zip(cs.claims, verdicts)], img_v, completeness, {"sources": len(picked), "clusters": len(set(clusters))})
@@ -244,7 +246,7 @@ def run(analysis_id: str) -> None:
         "social": social,
         "methods": {
             "claims": claim_method, "comparison": sorted({j.method for j in judged if j.method != "none"}) or ["none"],
-            "embedding": "semantik" if semantic_embeddings() else "leksikal",
+            "embedding": "semantik" if deep.embed_ready() else "leksikal",
         },
     }
     if article:
@@ -259,6 +261,10 @@ def run(analysis_id: str) -> None:
             return  # dihapus pengguna saat proses berjalan
         db.add_all(rows)
         db.flush()
+        # Suara tiap model per sumber, supaya pembaca bisa menelusuri cara sistem sampai ke kesimpulan.
+        context["reasoning"] = [
+            [{"source_id": rows[i.index].id, "final": i.stance, **i.trail} for i in j.items if i.trail] for j in judged
+        ]
         for pos, (c, v, j) in enumerate(zip(cs.claims, verdicts, judged)):
             row = Claim(
                 analysis_id=analysis_id, user_id=user_id, position=pos, text=c.text, central=c.central, status=v.status, explanation=v.explanation,

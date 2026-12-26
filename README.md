@@ -30,6 +30,7 @@ HoaxGuard mengerjakan langkah-langkah itu secara otomatis dan **memperlihatkan p
 | Menjawab dari ingatan model | Mencari sumber dulu, baru membandingkan |
 | Bisa mengarang kutipan | Kutipan dicek ke teks aslinya dan dibuang bila tidak ada |
 | Sering terdengar yakin | Berani menjawab **"belum terbukti"** bila bukti kurang |
+| Satu model menjawab sendiri | Dua jenis AI menilai terpisah. Bila bertentangan, buktinya tidak dihitung |
 | Model yang memutuskan | Aturan bukti yang terbuka di kode ini yang memutuskan |
 
 ## Cara kerjanya
@@ -47,6 +48,29 @@ flowchart LR
 
 Hasilnya satu dari lima cap: **Benar**, **Hoaks**, **Menyesatkan**, **Campuran**, atau **Belum terbukti**.
 
+## Otaknya: dua AI yang saling mengecek
+
+Setiap sumber dibaca oleh dua model yang cara kerjanya berbeda, lalu suaranya digabung.
+
+```mermaid
+flowchart LR
+  S[Isi sumber] --> E5[E5: cari kalimat<br/>yang semakna]
+  E5 --> L[Gemini atau Claude:<br/>baca, kutip, jelaskan]
+  E5 --> N[mDeBERTa: mendukung,<br/>membantah, atau tidak?]
+  L --> C{Sepakat?}
+  N --> C
+  C -- ya --> D[Dihitung<br/>sebagai bukti]
+  C -- bertentangan --> X[Tidak dihitung]
+```
+
+- **mDeBERTa** dan **E5** adalah model *deep learning* jenis transformer yang sudah dilatih, termasuk dengan Bahasa Indonesia. Keduanya berjalan di komputermu sendiri, tanpa GPU dan tanpa biaya.
+- Angka dan bulan dicek terpisah, karena model bahasa sering melewatkan beda "2 juta" dan "3 juta".
+- Kalimat seperti "beredar kabar bahwa..." tidak dianggap sebagai dukungan.
+- Bila Gemini sedang sibuk, mDeBERTa tetap bisa menilai, dengan syarat bukti yang lebih ketat.
+- Laporan memperlihatkan **jejak penalaran**: suara tiap model untuk tiap sumber.
+
+Ini membantu menahan jawaban yang keliru, tetapi tidak membuatnya selalu benar.
+
 ## Algoritma yang dipakai
 
 Dijelaskan dengan bahasa sehari-hari. Rumus dan letak kodenya ada di [docs/ALGORITMA.md](docs/ALGORITMA.md).
@@ -57,6 +81,7 @@ Dijelaskan dengan bahasa sehari-hari. Rumus dan letak kodenya ada di [docs/ALGOR
 | --- | --- |
 | Ekstraksi klaim (LLM, dengan cadangan aturan bahasa) | Memecah satu berita menjadi beberapa pernyataan yang bisa dicek sendiri-sendiri |
 | Named entity recognition berbasis aturan | Menemukan nama orang, lembaga, tempat, dan tanggal |
+| Embedding transformer (multilingual-E5) | Menemukan kalimat yang maknanya sama walau kata-katanya berbeda |
 | Hybrid search | Mencari bagian artikel yang paling nyambung dari kecocokan kata **dan** kemiripan vektor |
 | Feature hashing dan cosine similarity | Mengubah teks menjadi angka supaya kemiripannya bisa dihitung cepat tanpa GPU |
 | Koefisien Dice | Mengenali apakah dua judul membahas klaim yang sama |
@@ -66,6 +91,9 @@ Dijelaskan dengan bahasa sehari-hari. Rumus dan letak kodenya ada di [docs/ALGOR
 
 | Algoritma | Gunanya di sini |
 | --- | --- |
+| Natural language inference (mDeBERTa-v3) | Menilai apakah sebuah kalimat mendukung, membantah, atau tidak menjawab klaim |
+| Ensemble dua model | Menggabungkan suara LLM dan mDeBERTa, dan memilih diam saat keduanya bertentangan |
+| Kesetaraan makna dua arah | Mengenali hoaks lama yang ditulis ulang dengan kalimat lain |
 | Deteksi sumber kembar (clustering) | Sepuluh situs yang menyalin satu berita tetap dihitung satu suara |
 | Pembobotan sumber | Lembaga resmi lebih berat dari situs tak dikenal. Media sosial bobotnya nol |
 | Validasi kutipan | Menolak kutipan karangan AI |
@@ -80,13 +108,11 @@ Dijelaskan dengan bahasa sehari-hari. Rumus dan letak kodenya ada di [docs/ALGOR
 | OCR dan pencarian gambar serupa | Membaca teks di tangkapan layar dan mencari kapan foto pertama terbit |
 | Analisis metadata EXIF | Melihat jejak aplikasi penyunting. Lokasi GPS sengaja tidak disimpan |
 
-**Model tambahan (opsional)**
+**Belajar dari manusia (belum aktif)**
 
 | Algoritma | Gunanya di sini | Status |
 | --- | --- | --- |
-| Transformer E5 multibahasa | Embedding yang lebih paham makna | Aktif bila dipasang |
-| NLI dengan mDeBERTa | Pendapat kedua: mendukung, membantah, atau netral | Aktif bila dipasang |
-| XGBoost, LightGBM, Random Forest | Belajar dari hasil tinjauan manusia | Skrip siap, belum dilatih |
+| XGBoost, LightGBM, Random Forest | Belajar dari hasil tinjauan manusia | Skrip siap, belum dilatih karena datanya belum cukup |
 
 ## Teknologi
 
@@ -97,6 +123,7 @@ Dijelaskan dengan bahasa sehari-hari. Rumus dan letak kodenya ada di [docs/ALGOR
 | Database | SQLite untuk lokal, PostgreSQL + pgvector (indeks HNSW) untuk produksi |
 | Antrean kerja | Priority queue bawaan, atau Celery + Redis |
 | Model AI | Gemini atau Claude, bisa dipilih dari halaman admin |
+| Deep learning | mDeBERTa-v3 dan multilingual-E5 lewat ONNX Runtime (int8, CPU), Hugging Face Tokenizers |
 | Pencarian | GDELT, Wikipedia, TurnBackHoax, dan opsional Serper, Brave, Tavily, Google Fact Check |
 | Gambar | Pillow, NumPy, Google Cloud Vision, Tesseract |
 | Pembayaran | Midtrans dan Xendit |
@@ -125,6 +152,8 @@ git clone https://github.com/ikhsann2/hoaxguard-ai
 - **Linux dan macOS:** jalankan `./start.sh`
 
 Buka http://localhost:3100 lalu buat akun. Akun pertama otomatis menjadi admin. Setelah itu isi key Gemini atau Claude di **Halaman admin > Layanan dan API key**. Tanpa key, aplikasi tetap jalan, tetapi kebanyakan berita akan berstatus "Belum terverifikasi".
+
+Pemasangan pertama mengunduh model deep learning sekitar 490 MB, memeriksa keasliannya, lalu mengujinya. Model yang tidak lulus uji tidak dipakai. Untuk mematikannya, isi `DEEP_LEARNING=false` di `.env`.
 
 Setiap kali berkas `VERSI` berubah, `start.bat` membangun ulang aplikasinya sendiri.
 

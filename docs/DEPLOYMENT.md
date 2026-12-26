@@ -32,9 +32,9 @@ Pakai peran biasa, bukan superuser, karena superuser melewati Row Level Security
 
 Cadangkan database, folder unggahan, dan `SECRET_KEY`. Tanpa `SECRET_KEY` yang sama, API key tersimpan harus diisi ulang.
 
-## Model lokal
+## Model deep learning
 
-`pip install -r requirements-ml.txt`, lalu `LOCAL_ML=true`. Unduhannya beberapa GB dan sebaiknya memakai RAM minimal 8 GB.
+Jalankan sekali di server, dari folder `backend`: `python scripts/pasang_model.py`. Perintah ini mengunduh sekitar 490 MB ke `data/models`, memeriksa sidik jarinya, lalu menguji modelnya. Model hanya diaktifkan bila lulus. Di Docker: `docker compose exec backend python scripts/pasang_model.py`, lalu mulai ulang. Cukup CPU, tanpa GPU. Untuk mematikan, isi `DEEP_LEARNING=false`.
 
 ## Evaluasi
 

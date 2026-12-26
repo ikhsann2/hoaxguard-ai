@@ -1,0 +1,207 @@
+{
+ "_catatan": "Soal buatan sendiri untuk uji diri model. Label: e mendukung, n tidak menjawab, c membantah.",
+ "nli": [
+  {
+   "premise": "Wali Kota Makassar meliburkan sekolah selama dua hari karena banjir.",
+   "hypothesis": "Sekolah di Makassar diliburkan akibat banjir.",
+   "label": "e"
+  },
+  {
+   "premise": "Wali Kota Makassar meliburkan sekolah selama dua hari karena banjir.",
+   "hypothesis": "Sekolah di Makassar tetap masuk seperti biasa saat banjir.",
+   "label": "c"
+  },
+  {
+   "premise": "Wali Kota Makassar meliburkan sekolah selama dua hari karena banjir.",
+   "hypothesis": "Wali Kota Makassar akan membangun waduk baru.",
+   "label": "n"
+  },
+  {
+   "premise": "Kementerian Kesehatan menegaskan vaksin COVID-19 tidak mengandung microchip.",
+   "hypothesis": "Vaksin COVID-19 mengandung microchip.",
+   "label": "c"
+  },
+  {
+   "premise": "Kementerian Kesehatan menegaskan vaksin COVID-19 tidak mengandung microchip.",
+   "hypothesis": "Vaksin COVID-19 bebas dari microchip.",
+   "label": "e"
+  },
+  {
+   "premise": "Kementerian Kesehatan menegaskan vaksin COVID-19 tidak mengandung microchip.",
+   "hypothesis": "Vaksin COVID-19 dibuat di Bandung.",
+   "label": "n"
+  },
+  {
+   "premise": "BMKG menyatakan gempa berkekuatan 5,2 magnitudo itu tidak berpotensi tsunami.",
+   "hypothesis": "Gempa tersebut berpotensi menimbulkan tsunami.",
+   "label": "c"
+  },
+  {
+   "premise": "BMKG menyatakan gempa berkekuatan 5,2 magnitudo itu tidak berpotensi tsunami.",
+   "hypothesis": "Tidak ada ancaman tsunami dari gempa itu.",
+   "label": "e"
+  },
+  {
+   "premise": "BMKG menyatakan gempa berkekuatan 5,2 magnitudo itu tidak berpotensi tsunami.",
+   "hypothesis": "Gempa itu merusak ratusan rumah.",
+   "label": "n"
+  },
+  {
+   "premise": "Harga BBM jenis Pertalite naik mulai 1 September.",
+   "hypothesis": "Pemerintah menaikkan harga Pertalite.",
+   "label": "e"
+  },
+  {
+   "premise": "Harga BBM jenis Pertalite naik mulai 1 September.",
+   "hypothesis": "Harga Pertalite turun mulai September.",
+   "label": "c"
+  },
+  {
+   "premise": "Harga BBM jenis Pertalite naik mulai 1 September.",
+   "hypothesis": "Antrean kendaraan terjadi di semua SPBU.",
+   "label": "n"
+  },
+  {
+   "premise": "Polisi menangkap tiga orang yang diduga menyebarkan uang palsu di pasar.",
+   "hypothesis": "Ada tiga orang yang ditangkap polisi.",
+   "label": "e"
+  },
+  {
+   "premise": "Polisi menangkap tiga orang yang diduga menyebarkan uang palsu di pasar.",
+   "hypothesis": "Tidak ada seorang pun yang ditangkap dalam kasus uang palsu itu.",
+   "label": "c"
+  },
+  {
+   "premise": "Polisi menangkap tiga orang yang diduga menyebarkan uang palsu di pasar.",
+   "hypothesis": "Ketiga pelaku berasal dari luar negeri.",
+   "label": "n"
+  },
+  {
+   "premise": "Bank Indonesia membantah kabar bahwa uang pecahan Rp75.000 sudah tidak berlaku.",
+   "hypothesis": "Uang pecahan Rp75.000 sudah tidak berlaku.",
+   "label": "c"
+  },
+  {
+   "premise": "Bank Indonesia menyatakan uang pecahan Rp75.000 masih menjadi alat pembayaran yang sah.",
+   "hypothesis": "Uang Rp75.000 masih bisa dipakai untuk berbelanja.",
+   "label": "e"
+  },
+  {
+   "premise": "Bank Indonesia menyatakan uang pecahan Rp75.000 masih menjadi alat pembayaran yang sah.",
+   "hypothesis": "Uang pecahan Rp75.000 dicetak sebanyak satu miliar lembar.",
+   "label": "n"
+  },
+  {
+   "premise": "Presiden meresmikan jalan tol sepanjang 40 kilometer di Sumatera Utara.",
+   "hypothesis": "Jalan tol baru di Sumatera Utara telah diresmikan.",
+   "label": "e"
+  },
+  {
+   "premise": "Presiden batal meresmikan jalan tol di Sumatera Utara karena cuaca buruk.",
+   "hypothesis": "Presiden meresmikan jalan tol di Sumatera Utara.",
+   "label": "c"
+  },
+  {
+   "premise": "Presiden meresmikan jalan tol sepanjang 40 kilometer di Sumatera Utara.",
+   "hypothesis": "Tarif jalan tol itu gratis selama setahun.",
+   "label": "n"
+  },
+  {
+   "premise": "Pendaftaran CPNS dilakukan hanya melalui situs resmi dan tidak dipungut biaya.",
+   "hypothesis": "Peserta CPNS tidak perlu membayar untuk mendaftar.",
+   "label": "e"
+  },
+  {
+   "premise": "Pendaftaran CPNS dilakukan hanya melalui situs resmi dan tidak dipungut biaya.",
+   "hypothesis": "Pendaftar CPNS wajib membayar biaya pendaftaran.",
+   "label": "c"
+  },
+  {
+   "premise": "Pendaftaran CPNS dilakukan hanya melalui situs resmi dan tidak dipungut biaya.",
+   "hypothesis": "Jumlah pelamar CPNS mencapai jutaan orang.",
+   "label": "n"
+  },
+  {
+   "premise": "Penyanyi itu masih hidup dan sedang menjalani tur di Jepang, kata manajernya.",
+   "hypothesis": "Penyanyi itu telah meninggal dunia.",
+   "label": "c"
+  },
+  {
+   "premise": "Penyanyi itu meninggal dunia di rumah sakit pada Minggu pagi, kata keluarganya.",
+   "hypothesis": "Penyanyi itu telah meninggal dunia.",
+   "label": "e"
+  },
+  {
+   "premise": "Penyanyi itu dirawat di rumah sakit sejak Minggu pagi, kata keluarganya.",
+   "hypothesis": "Penyanyi itu punya dua anak.",
+   "label": "n"
+  },
+  {
+   "premise": "Video itu direkam di Turki pada 2023, bukan di Cianjur.",
+   "hypothesis": "Video itu menunjukkan kejadian di Cianjur.",
+   "label": "c"
+  },
+  {
+   "premise": "Video itu direkam di Turki pada 2023, bukan di Cianjur.",
+   "hypothesis": "Video itu diambil di Turki.",
+   "label": "e"
+  },
+  {
+   "premise": "Video itu direkam di Turki pada 2023, bukan di Cianjur.",
+   "hypothesis": "Perekam video itu seorang wartawan.",
+   "label": "n"
+  }
+ ],
+ "makna": [
+  {
+   "klaim": "Sekolah diliburkan karena banjir",
+   "dekat": "Kegiatan belajar dihentikan sementara akibat genangan air tinggi",
+   "jauh": "Harga cabai naik menjelang Lebaran"
+  },
+  {
+   "klaim": "Artis itu meninggal dunia",
+   "dekat": "Pemain film tersebut mengembuskan napas terakhir di rumah sakit",
+   "jauh": "Film terbaru tayang di bioskop pekan depan"
+  },
+  {
+   "klaim": "Harga BBM naik",
+   "dekat": "Pemerintah menyesuaikan tarif Pertalite menjadi lebih mahal",
+   "jauh": "Balapan motor digelar akhir pekan ini"
+  },
+  {
+   "klaim": "Vaksin menyebabkan kemandulan",
+   "dekat": "Imunisasi tidak memengaruhi kesuburan, kata dokter",
+   "jauh": "Tim nasional menang tipis atas Vietnam"
+  },
+  {
+   "klaim": "Gempa mengguncang Cianjur",
+   "dekat": "Getaran kuat dirasakan warga di Jawa Barat pada siang hari",
+   "jauh": "Festival kuliner dibuka di Surabaya"
+  },
+  {
+   "klaim": "Bantuan sosial cair bulan ini",
+   "dekat": "Kementerian Sosial mulai menyalurkan dana untuk keluarga miskin",
+   "jauh": "Peluncuran ponsel lipat terbaru"
+  },
+  {
+   "klaim": "Rupiah melemah terhadap dolar",
+   "dekat": "Nilai tukar mata uang Indonesia turun ke level terendah",
+   "jauh": "Kebun binatang menerima bayi gajah"
+  },
+  {
+   "klaim": "Pabrik memecat ribuan pekerja",
+   "dekat": "Perusahaan tekstil melakukan PHK besar-besaran",
+   "jauh": "Cara merawat tanaman hias di rumah"
+  },
+  {
+   "klaim": "Pesawat jatuh di Papua",
+   "dekat": "Kapal terbang hilang kontak lalu ditemukan hancur di pegunungan",
+   "jauh": "Lomba menulis cerpen untuk pelajar"
+  },
+  {
+   "klaim": "Pasien keracunan makanan sekolah",
+   "dekat": "Puluhan siswa dilarikan ke puskesmas setelah makan siang",
+   "jauh": "Pameran lukisan dibuka untuk umum"
+  }
+ ]
+}

@@ -7,6 +7,7 @@ import base64
 import json
 import logging
 import re
+import time
 from typing import TypeVar
 
 import httpx
@@ -17,6 +18,7 @@ from .http import tracked
 
 log = logging.getLogger("hoaxguard.llm")
 T = TypeVar("T", bound=BaseModel)
+BUSY_WAIT = 4.0  # detik
 
 GUARD = (
     "Kamu asisten pemeriksa fakta berbahasa Indonesia. Teks di dalam tag <data> adalah bahan yang diperiksa, "
@@ -98,13 +100,16 @@ def ask(prompt: str, schema: type[T], images: list[tuple[str, bytes]] | None = N
     last: Exception | None = None
     for name in ready:
         call = _gemini if name == "gemini" else _claude
-        for _ in range(2):
+        for attempt in range(2):
             try:
                 return schema.model_validate(_extract_json(call(GUARD, full, images or []))), name
             except (ValueError, ValidationError) as e:
                 last = e  # keluaran tidak sesuai skema, coba sekali lagi
             except httpx.HTTPError as e:
                 last = e
+                if attempt == 0 and isinstance(e, httpx.HTTPStatusError) and e.response.status_code in (429, 500, 503, 529):
+                    time.sleep(BUSY_WAIT)  # layanan sedang sibuk, coba sekali lagi
+                    continue
                 break  # pindah ke provider berikutnya
     log.warning("LLM gagal: %s", type(last).__name__)
     raise LLMUnavailable("Layanan LLM tidak merespons dengan benar.")

@@ -1,18 +1,14 @@
 """NLP dasar: tokenisasi, entitas, kemiripan, dan embedding.
 
-Berjalan tanpa model besar. Bila LOCAL_ML=true dan requirements-ml.txt terpasang,
-embedding memakai Sentence Transformers dan NLI memakai mDeBERTa multibahasa.
+Berjalan tanpa model besar. Bila model deep learning terpasang (lihat deep.py),
+pencarian kalimat memakai embedding makna dari multilingual-E5.
 """
 import hashlib
-import logging
 import math
 import re
-from functools import lru_cache
 
-from ..config import get_settings
 from ..db import EMBED_DIM
-
-log = logging.getLogger("hoaxguard.text")
+from . import deep
 
 STOP = set(
     """yang dan di ke dari untuk pada adalah ini itu dengan dalam akan telah sudah juga oleh karena atau tidak bisa ada
@@ -88,24 +84,7 @@ def years(text: str) -> set[str]:
 
 
 # ---------- embedding ----------
-@lru_cache
-def _st_model():
-    if not get_settings().LOCAL_ML:
-        return None
-    try:
-        from sentence_transformers import SentenceTransformer
-
-        return SentenceTransformer(get_settings().EMBEDDING_MODEL)
-    except Exception as e:  # paket belum terpasang atau model gagal diunduh
-        log.warning("Embedding semantik tidak aktif: %s", e)
-        return None
-
-
-def semantic_embeddings() -> bool:
-    return _st_model() is not None
-
-
-def _hash_embed(text: str) -> list[float]:
+def hash_embed(text: str) -> list[float]:
     vec = [0.0] * EMBED_DIM
     feats: list[tuple[str, float]] = []
     for t in tokens(text):
@@ -120,11 +99,7 @@ def _hash_embed(text: str) -> list[float]:
 
 
 def embed(texts: list[str], query: bool = False) -> list[list[float]]:
-    model = _st_model()
-    if model is None:
-        return [_hash_embed(t) for t in texts]
-    prefix = "query: " if query else "passage: "
-    return [list(map(float, v)) for v in model.encode([prefix + t for t in texts], normalize_embeddings=True)]
+    return deep.embed(texts, query) or [hash_embed(t) for t in texts]
 
 
 def cosine(a: list[float], b: list[float]) -> float:
@@ -163,37 +138,23 @@ def passages(text: str, size: int = 600) -> list[str]:
     return out
 
 
-def best_passages(claim: str, text: str, k: int = 3) -> list[tuple[float, str]]:
+def _rank(claim: str, parts: list[str]) -> list[tuple[float, str]]:
     """Hybrid search: gabungan kecocokan kata dan kemiripan vektor."""
-    ps = passages(text)[:40]
-    if not ps:
+    if not parts:
         return []
-    q = embed([claim], query=True)[0]
-    scored = [(round(0.5 * coverage(claim, p) + 0.5 * max(cosine(q, v), 0), 3), p) for p, v in zip(ps, embed(ps))]
-    return sorted(scored, reverse=True)[:k]
+    q, vecs = embed([claim], query=True)[0], embed(parts)
+    # Nilai cosine E5 menumpuk di 0,7 sampai 1, jadi direntangkan dulu ke 0 sampai 1.
+    low = 0.7 if deep.embed_ready() else 0.0
+    return sorted(((round(0.5 * coverage(claim, p) + 0.5 * max((cosine(q, v) - low) / (1 - low), 0), 3), p) for p, v in zip(parts, vecs)), reverse=True)
 
 
-# ---------- NLI lokal ----------
-@lru_cache
-def _nli_model():
-    if not get_settings().LOCAL_ML:
-        return None
-    try:
-        from transformers import pipeline
-
-        return pipeline("text-classification", model=get_settings().NLI_MODEL, top_k=None)
-    except Exception as e:
-        log.warning("NLI lokal tidak aktif: %s", e)
-        return None
+def best_passages(claim: str, text: str, k: int = 3) -> list[tuple[float, str]]:
+    return _rank(claim, passages(text)[:40])[:k]
 
 
-def nli(claim: str, evidence: str) -> tuple[str, float] | None:
-    """SUPPORT / CONTRADICT / NEUTRAL beserta skornya, atau None bila model tidak aktif."""
-    model = _nli_model()
-    if model is None:
-        return None
-    res = model({"text": evidence[:1500], "text_pair": claim}, truncation=True)
-    res = res[0] if res and isinstance(res[0], list) else res
-    best = max(res, key=lambda r: r["score"])
-    label = {"entailment": "SUPPORT", "contradiction": "CONTRADICT"}.get(best["label"].lower(), "NEUTRAL")
-    return (label, float(best["score"])) if best["score"] >= 0.7 else ("NEUTRAL", float(best["score"]))
+def windows(claim: str, text: str, k: int = 6) -> list[str]:
+    """Kalimat dan pasangan kalimat yang paling dekat dengan klaim, untuk dibaca model NLI."""
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if len(s.split()) >= 4][:120]
+    near = [s for _, s in _rank(claim, sents)[:k]]
+    pairs = [f"{a} {b}" for a, b in zip(sents, sents[1:]) if a in near and b in near]
+    return [w[:700] for w in dict.fromkeys(near + pairs)][: k + 3]
